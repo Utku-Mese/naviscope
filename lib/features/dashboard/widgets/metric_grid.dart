@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:naviscope/l10n/app_localizations.dart';
 
 import '../../../shared/widgets/stat_card.dart';
 import '../../../shared/widgets/loading_shimmer.dart';
