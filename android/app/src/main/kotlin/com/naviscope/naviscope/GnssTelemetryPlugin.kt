@@ -357,7 +357,10 @@ class GnssTelemetryPlugin : FlutterPlugin, MethodChannel.MethodCallHandler,
         if (loc.hasSpeed()) map["speed"] = loc.speed.toDouble()
         if (loc.hasBearing()) map["heading"] = loc.bearing.toDouble()
         if (loc.hasAccuracy()) map["horizontalAccuracy"] = loc.accuracy.toDouble()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && loc.hasVerticalAccuracy()) {
+        // Some network fixes carry a vertical accuracy without any altitude.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            loc.hasAltitude() && loc.hasVerticalAccuracy()
+        ) {
             map["verticalAccuracy"] = loc.verticalAccuracyMeters.toDouble()
         }
         return map

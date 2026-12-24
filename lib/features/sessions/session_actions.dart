@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:naviscope/l10n/app_localizations.dart';
@@ -64,6 +66,8 @@ Future<bool> deleteSession(
   } finally {
     container.invalidate(sessionListProvider);
   }
+  // Not awaited: the session itself is already gone.
+  unawaited(clearSharedSessionFiles().catchError((_) {}));
   return true;
 }
 
@@ -74,8 +78,7 @@ Future<void> exportSession(BuildContext context, WidgetRef ref,
   final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context)!;
   try {
-    final session =
-        await container.read(sessionStoreProvider).load(summary.id);
+    final session = await container.read(sessionStoreProvider).load(summary.id);
     if (session == null) throw StateError('Session is gone');
     await shareSession(session, format,
         subject: sessionTitle(session.summary, l10n));
@@ -116,11 +119,9 @@ class SessionMenu extends ConsumerWidget {
       onSelected: (action) async {
         switch (action) {
           case SessionAction.exportGpx:
-            await exportSession(
-                context, ref, session, SessionExportFormat.gpx);
+            await exportSession(context, ref, session, SessionExportFormat.gpx);
           case SessionAction.exportCsv:
-            await exportSession(
-                context, ref, session, SessionExportFormat.csv);
+            await exportSession(context, ref, session, SessionExportFormat.csv);
           case SessionAction.rename:
             await renameSession(context, ref, session);
           case SessionAction.delete:

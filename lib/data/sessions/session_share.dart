@@ -27,5 +27,15 @@ Future<void> shareSession(
   ));
 }
 
+/// Removes the files written for sharing, so that a deleted session leaves no
+/// copy behind. share_plus keeps its own copy in the `share_plus` folder.
+Future<void> clearSharedSessionFiles({Directory? cache}) async {
+  final root = cache ?? await getTemporaryDirectory();
+  for (final name in const ['session_exports', 'share_plus']) {
+    final directory = Directory('${root.path}/$name');
+    if (await directory.exists()) await directory.delete(recursive: true);
+  }
+}
+
 Future<String> _render(RecordedSession session, SessionExportFormat format) =>
     Isolate.run(() => SessionExport.render(session, format));

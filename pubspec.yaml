@@ -1,5 +1,5 @@
 name: naviscope
-description: GNSS telemetry instrument — live satellite and location data for Android and iOS.
+description: GNSS telemetry instrument — live satellite and location data for Android.
 publish_to: 'none'
 version: 1.0.0+1
 
