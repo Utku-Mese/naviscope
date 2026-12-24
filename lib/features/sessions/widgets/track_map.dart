@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -18,6 +19,10 @@ class TrackMap extends StatelessWidget {
     required this.segments,
     this.interactive = true,
   });
+
+  /// Replaces the network tiles in widget tests.
+  @visibleForTesting
+  static TileProvider? debugTileProvider;
 
   static LatLng _latLng(TrackPoint p) => LatLng(p.latitude, p.longitude);
 
@@ -60,9 +65,11 @@ class TrackMap extends StatelessWidget {
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               userAgentPackageName: 'com.naviscope.naviscope',
               maxNativeZoom: 19,
+              tileProvider: debugTileProvider,
               tileBuilder: _darkTileBuilder,
             ),
             PolylineLayer(
+              simplificationTolerance: 0.1,
               polylines: [
                 for (final line in lines)
                   if (line.length > 1)
