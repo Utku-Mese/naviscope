@@ -694,7 +694,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'İrtifa, deniz seviyesine değil WGS84 elipsoidine göredir.';
 
   @override
-  String get sessionChartSpeed => 'Hız (km/sa)';
+  String get sessionChartSpeed => 'Hız (km/h)';
 
   @override
   String get sessionChartAltitude => 'İrtifa (m)';
