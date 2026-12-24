@@ -6,6 +6,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../domain/models/gnss_snapshot.dart';
 import '../../../domain/enums/gnss_constellation.dart';
 import '../../../shared/widgets/signal_bar.dart';
+import '../../../shared/unique_satellites.dart';
 
 class SatelliteSummaryStrip extends StatelessWidget {
   final GnssSnapshot gnss;
@@ -67,9 +68,10 @@ class SatelliteSummaryStrip extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             children: byConstellation.entries.map((entry) {
-              final count = entry.value.length;
+              final satellites = entry.value.unique;
+              final count = satellites.length;
               final used =
-                  entry.value.where((s) => s.usedInFix).length;
+                  satellites.where((s) => s.usedInFix).length;
               return _ConstellationChip(
                 constellation: entry.key,
                 visible: count,

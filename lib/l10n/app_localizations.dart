@@ -263,7 +263,7 @@ abstract class AppLocalizations {
   /// No description provided for @cn0Unit.
   ///
   /// In en, this message translates to:
-  /// **'dBHz'**
+  /// **'dB-Hz'**
   String get cn0Unit;
 
   /// No description provided for @azimuthShort.
@@ -671,7 +671,7 @@ abstract class AppLocalizations {
   /// No description provided for @satelliteTooltipCn0.
   ///
   /// In en, this message translates to:
-  /// **'{label}\nCN0: {cn0} dBHz'**
+  /// **'{label}\nCN0: {cn0} dB-Hz'**
   String satelliteTooltipCn0(String label, String cn0);
 
   /// No description provided for @constellationsTitle.
@@ -1145,7 +1145,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashAltitudeNote.
   ///
   /// In en, this message translates to:
-  /// **'Above the WGS84 ellipsoid, not sea level'**
+  /// **'WGS84: above the ellipsoid, not sea level'**
   String get dashAltitudeNote;
 
   /// No description provided for @dashSource.
@@ -1249,12 +1249,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Map images could not be loaded. Your position is still shown.'**
   String get mapOfflineMessage;
-
-  /// No description provided for @mapAttribution.
-  ///
-  /// In en, this message translates to:
-  /// **'© OpenStreetMap contributors'**
-  String get mapAttribution;
 
   /// No description provided for @mapRecentre.
   ///
@@ -1709,7 +1703,7 @@ abstract class AppLocalizations {
   /// No description provided for @scaleZeroToFifty.
   ///
   /// In en, this message translates to:
-  /// **'0–50 dBHz'**
+  /// **'0–50 dB-Hz'**
   String get scaleZeroToFifty;
 
   /// No description provided for @compassMagneticLabel.
@@ -1717,6 +1711,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'MAGNETIC HEADING'**
   String get compassMagneticLabel;
+
+  /// No description provided for @dashAltitudeMslNote.
+  ///
+  /// In en, this message translates to:
+  /// **'MSL: above mean sea level'**
+  String get dashAltitudeMslNote;
+
+  /// No description provided for @stateNoProviderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No location source'**
+  String get stateNoProviderTitle;
+
+  /// No description provided for @stateNoProviderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device offers no satellite, Wi-Fi or mobile network positioning, so there is no live data to show.'**
+  String get stateNoProviderBody;
+
+  /// No description provided for @dopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SATELLITE GEOMETRY (DOP)'**
+  String get dopTitle;
+
+  /// No description provided for @dopHorizontal.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal'**
+  String get dopHorizontal;
+
+  /// No description provided for @dopVertical.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical'**
+  String get dopVertical;
+
+  /// No description provided for @dopPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get dopPosition;
+
+  /// No description provided for @dopExcellent.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get dopExcellent;
+
+  /// No description provided for @dopGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get dopGood;
+
+  /// No description provided for @dopModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get dopModerate;
+
+  /// No description provided for @dopPoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get dopPoor;
+
+  /// No description provided for @dopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower is better. Satellites spread over the whole sky give low values.'**
+  String get dopHint;
+
+  /// No description provided for @dopUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs at least four satellites in use.'**
+  String get dopUnavailable;
+
+  /// No description provided for @sessionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded sessions'**
+  String get sessionsTitle;
+
+  /// No description provided for @sessionEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions yet'**
+  String get sessionEmptyTitle;
+
+  /// No description provided for @sessionEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a session to keep your track together with speed, altitude and signal data. Recordings are stored on this device.'**
+  String get sessionEmptyBody;
+
+  /// No description provided for @sessionLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The session could not be loaded.'**
+  String get sessionLoadFailed;
+
+  /// No description provided for @sessionListLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The sessions could not be loaded.'**
+  String get sessionListLoadFailed;
+
+  /// No description provided for @sessionRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get sessionRetry;
+
+  /// No description provided for @sessionInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted'**
+  String get sessionInterrupted;
+
+  /// No description provided for @sessionActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get sessionActions;
+
+  /// No description provided for @sessionRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get sessionRename;
+
+  /// No description provided for @sessionRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename session'**
+  String get sessionRenameTitle;
+
+  /// No description provided for @sessionNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Session name'**
+  String get sessionNameLabel;
+
+  /// No description provided for @sessionNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the date'**
+  String get sessionNameHelper;
+
+  /// No description provided for @sessionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get sessionSave;
+
+  /// No description provided for @sessionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get sessionCancel;
+
+  /// No description provided for @sessionDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get sessionDelete;
+
+  /// No description provided for @sessionDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this session?'**
+  String get sessionDeleteTitle;
+
+  /// No description provided for @sessionActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The change could not be saved.'**
+  String get sessionActionFailed;
+
+  /// No description provided for @sessionExportGpx.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as GPX'**
+  String get sessionExportGpx;
+
+  /// No description provided for @sessionExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as CSV'**
+  String get sessionExportCsv;
+
+  /// No description provided for @sessionExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The session could not be exported.'**
+  String get sessionExportFailed;
+
+  /// No description provided for @sessionDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get sessionDistance;
+
+  /// No description provided for @sessionDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get sessionDuration;
+
+  /// No description provided for @sessionPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get sessionPoints;
+
+  /// No description provided for @sessionAvgSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. speed'**
+  String get sessionAvgSpeed;
+
+  /// No description provided for @sessionMaxSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Max. speed'**
+  String get sessionMaxSpeed;
+
+  /// No description provided for @sessionMinAltitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Min. altitude'**
+  String get sessionMinAltitude;
+
+  /// No description provided for @sessionMaxAltitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Max. altitude'**
+  String get sessionMaxAltitude;
+
+  /// No description provided for @sessionAvgAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. accuracy'**
+  String get sessionAvgAccuracy;
+
+  /// No description provided for @sessionBestAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Best accuracy'**
+  String get sessionBestAccuracy;
+
+  /// No description provided for @sessionAvgCn0.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. CN0'**
+  String get sessionAvgCn0;
+
+  /// No description provided for @sessionAvgSatellites.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. satellites used'**
+  String get sessionAvgSatellites;
+
+  /// No description provided for @sessionAltitudeMsl.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude is measured from mean sea level.'**
+  String get sessionAltitudeMsl;
+
+  /// No description provided for @sessionAltitudeEllipsoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude is measured from the WGS84 ellipsoid, not from sea level.'**
+  String get sessionAltitudeEllipsoid;
+
+  /// No description provided for @sessionChartSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed ({unit})'**
+  String sessionChartSpeed(String unit);
+
+  /// No description provided for @sessionChartAltitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude ({unit})'**
+  String sessionChartAltitude(String unit);
+
+  /// No description provided for @sessionChartAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal accuracy ({unit})'**
+  String sessionChartAccuracy(String unit);
+
+  /// No description provided for @sessionChartNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough data for a chart'**
+  String get sessionChartNoData;
+
+  /// No description provided for @sessionMapExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Open full map'**
+  String get sessionMapExpand;
+
+  /// No description provided for @recordStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording'**
+  String get recordStart;
+
+  /// No description provided for @recordStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get recordStop;
+
+  /// No description provided for @recordInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get recordInProgress;
+
+  /// No description provided for @recordWaitingForPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a valid position'**
+  String get recordWaitingForPosition;
+
+  /// No description provided for @recordForegroundNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording pauses while the app is in the background.'**
+  String get recordForegroundNote;
+
+  /// No description provided for @recordStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording started. It pauses while the app is in the background.'**
+  String get recordStarted;
+
+  /// No description provided for @recordSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Session saved'**
+  String get recordSaved;
+
+  /// No description provided for @recordNothingRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No valid position was received, so nothing was saved.'**
+  String get recordNothingRecorded;
+
+  /// No description provided for @recordStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording could not start. Check the free storage space.'**
+  String get recordStartFailed;
+
+  /// No description provided for @recordWriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording stopped because the storage could not be written.'**
+  String get recordWriteFailed;
+
+  /// No description provided for @sessionDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be permanently removed from this device.'**
+  String sessionDeleteBody(String name);
+
+  /// No description provided for @sessionPointCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 point} other{{count} points}}'**
+  String sessionPointCount(int count);
+
+  /// No description provided for @recordElapsedSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording, {elapsed} elapsed'**
+  String recordElapsedSemantics(String elapsed);
 
   /// No description provided for @learnScreenTitle.
   ///
@@ -1781,7 +2159,7 @@ abstract class AppLocalizations {
   /// No description provided for @learnCn0Body.
   ///
   /// In en, this message translates to:
-  /// **'C/N0, also written CN0, shows how far a satellite’s signal stands out from the background noise. The unit is dBHz. As a rule of thumb for phones:\n\n• Below 20: very weak, often unusable\n• 20 to 30: weak but usable\n• 30 to 40: good\n• Above 40: very strong, typical under an open sky\n\nThe scale is logarithmic: 3 dB more means twice the signal power. Satellites near the horizon are usually weaker, because their signal travels further through the atmosphere and past more obstacles.\n\nA strong signal alone does not guarantee an accurate position. Geometry and reflections matter too.'**
+  /// **'C/N0, also written CN0, shows how far a satellite’s signal stands out from the background noise. The unit is dB-Hz. As a rule of thumb for phones:\n\n• Below 20: very weak, often unusable\n• 20 to 30: weak but usable\n• 30 to 40: good\n• Above 40: very strong, typical under an open sky\n\nThe scale is logarithmic: 3 dB more means twice the signal power. Satellites near the horizon are usually weaker, because their signal travels further through the atmosphere and past more obstacles.\n\nA strong signal alone does not guarantee an accurate position. Geometry and reflections matter too.'**
   String get learnCn0Body;
 
   /// No description provided for @learnDopTitle.
@@ -1793,7 +2171,7 @@ abstract class AppLocalizations {
   /// No description provided for @learnDopBody.
   ///
   /// In en, this message translates to:
-  /// **'DOP means dilution of precision. It describes how the arrangement of satellites in the sky magnifies measurement errors. Lower is better.\n\n• Below 2: excellent\n• 2 to 5: good\n• 5 to 10: moderate\n• Above 10: poor\n\nIf ranging errors are 3 metres and the DOP is 2, expect a position error of roughly 6 metres. HDOP covers the horizontal position, VDOP the height and PDOP both together.\n\nSatellites spread over the whole sky give a low DOP. Satellites bunched in one direction, for example above a narrow street, give a high one. Altitude is usually less accurate than position, because all usable satellites are above you and none below.'**
+  /// **'DOP means dilution of precision. It describes how the arrangement of satellites in the sky magnifies measurement errors. Lower is better.\n\n• Below 2: excellent\n• 2 to 5: good\n• 5 to 10: moderate\n• Above 10: poor\n\nIf ranging errors are 3 metres and the DOP is 2, expect a position error of roughly 6 metres. HDOP covers the horizontal position, VDOP the height and PDOP both together.\n\nSatellites spread over the whole sky give a low DOP. Satellites bunched in one direction, for example above a narrow street, give a high one. Altitude is usually less accurate than position, because all usable satellites are above you and none below.\n\nNaviscope calculates these values from the satellites used in the fix and shows them on the Satellites screen. It needs at least four of them.'**
   String get learnDopBody;
 
   /// No description provided for @learnMultipathTitle.
@@ -1829,7 +2207,7 @@ abstract class AppLocalizations {
   /// No description provided for @learnNumbersBody.
   ///
   /// In en, this message translates to:
-  /// **'• Horizontal accuracy is a radius. The phone estimates a 68% chance that you are inside that circle, so about one time in three you are outside it.\n• Altitude is the height above the WGS84 ellipsoid, a smooth model of the Earth, not above sea level. The two can differ by up to about 100 metres. In Türkiye the value shown is typically some 20 to 40 metres higher than the height above sea level.\n• Speed usually comes from the Doppler shift of the signals. It is often more precise than the position itself.\n• Heading is the direction in which you are travelling. When you stand still there is no such direction, so it may be missing or taken from the compass.'**
+  /// **'• Horizontal accuracy is a radius. The phone estimates a 68% chance that you are inside that circle, so about one time in three you are outside it.\n• Altitude marked MSL is the height above mean sea level, as on maps. Satellites actually measure the height above the WGS84 ellipsoid, a smooth model of the Earth. If the phone cannot convert it, Naviscope shows that height marked WGS84. The two can differ by up to about 100 metres. In Türkiye the WGS84 value is typically some 20 to 40 metres higher.\n• Speed usually comes from the Doppler shift of the signals. It is often more precise than the position itself.\n• Heading is the direction in which you are travelling. When you stand still there is no such direction, so it may be missing or taken from the compass.'**
   String get learnNumbersBody;
 
   /// No description provided for @learnTipsTitle.

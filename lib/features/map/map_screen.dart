@@ -12,12 +12,13 @@ import '../../domain/models/location_sample.dart';
 import '../../domain/models/telemetry_frame.dart';
 import '../../l10n/extensions/direction_l10n.dart';
 import '../../shared/age_text.dart';
+import '../../shared/altitude.dart';
 import '../../shared/fix_status.dart';
-import '../../shared/open_link.dart';
 import '../../shared/widgets/smooth_rotation.dart';
-import '../../shared/widgets/state_view.dart';
+import '../../shared/widgets/telemetry_state_view.dart';
 import '../../state/providers.dart';
 import '../sessions/widgets/recording_button.dart';
+import '../sessions/widgets/track_map.dart';
 import '../settings/settings_notifier.dart';
 import '../tools/geo/coordinate_format.dart';
 
@@ -90,8 +91,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final frameAsync = ref.watch(telemetryStreamProvider);
-    final frame = frameAsync.valueOrNull;
+    final frame = ref.watch(usableFrameProvider);
 
     ref.listen(telemetryStreamProvider, (_, next) {
       final location = next.valueOrNull?.location;
@@ -101,12 +101,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     if (frame == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.mapTitle)),
-        body: frameAsync.hasError
-            ? StateView.error(
-                context,
-                onRetry: () => ref.invalidate(telemetryStreamProvider),
-              )
-            : StateView.searching(context),
+        body: const TelemetryStateView(),
       );
     }
 
@@ -143,7 +138,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           Positioned(
             left: insets.left,
             bottom: insets.bottom,
-            child: const _Attribution(),
+            child: const OsmAttribution(),
           ),
           Positioned(
             right: insets.right + 12,
@@ -151,11 +146,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                const Material(
-                  color: AppColors.surfaceElevated,
-                  borderRadius: BorderRadius.all(Radius.circular(28)),
-                  child: RecordingButton(),
-                ),
+                const RecordingButton(),
                 const SizedBox(height: 12),
                 _FollowButton(
                   isFollowing: _isFollowing,
@@ -200,7 +191,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           // Sent as the User-Agent, as the OpenStreetMap tile policy requires.
           userAgentPackageName: 'com.naviscope.naviscope',
           maxNativeZoom: 19,
-          tileBuilder: _darkTileBuilder,
+          tileBuilder: TrackMap.darkTileBuilder,
           reset: _reloadTiles.stream,
           evictErrorTileStrategy: EvictErrorTileStrategy.notVisible,
           errorTileCallback: (_, __, ___) => _onTileError(),
@@ -229,20 +220,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           ],
         ),
       ],
-    );
-  }
-
-  /// Inverts the light map images to match the dark interface.
-  Widget _darkTileBuilder(
-      BuildContext context, Widget tileWidget, TileImage tile) {
-    return ColorFiltered(
-      colorFilter: const ColorFilter.matrix([
-        -0.2126, -0.7152, -0.0722, 0, 255, //
-        -0.2126, -0.7152, -0.0722, 0, 255, //
-        -0.2126, -0.7152, -0.0722, 0, 255, //
-        0, 0, 0, 1, 0,
-      ]),
-      child: tileWidget,
     );
   }
 }
@@ -352,7 +329,8 @@ class _MapHud extends ConsumerWidget {
                   style: AppTypography.monoSmall,
                 ),
               Text(
-                l10n.mapHudAltitude('${formatter.altitude(location.altitude)}'),
+                l10n.mapHudAltitude('${formatter.altitude(location.bestAltitude)} '
+                    '${location.altitudeReference}'),
                 style: AppTypography.monoSmall,
               ),
               Text(
@@ -407,43 +385,6 @@ class _TilesFailedNotice extends StatelessWidget {
             icon: const Icon(Icons.refresh),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Credit required by the OpenStreetMap licence, linked to its terms.
-class _Attribution extends ConsumerWidget {
-  const _Attribution();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    return Semantics(
-      link: true,
-      child: InkWell(
-        onTap: () => openLink(context, ref, osmCopyrightUrl),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Align(
-            alignment: Alignment.bottomLeft,
-            widthFactor: 1,
-            heightFactor: 1,
-            child: ColoredBox(
-              color: AppColors.background.withValues(alpha: 0.8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Text(
-                  l10n.mapAttribution,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.textPrimary,
-                    decoration: TextDecoration.underline,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

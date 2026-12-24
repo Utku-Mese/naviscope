@@ -8,8 +8,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../shared/clipboard.dart';
 import '../../../shared/layout.dart';
 import '../../../shared/widgets/app_card.dart';
-import '../../../shared/widgets/state_view.dart';
-import '../../../state/providers.dart';
+import '../../../shared/widgets/telemetry_state_view.dart';
 import '../../permission/location_gate.dart';
 import '../geo/coordinate_format.dart';
 
@@ -87,16 +86,8 @@ class _CurrentPosition extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final frameAsync = ref.watch(telemetryStreamProvider);
-    final location = frameAsync.valueOrNull?.location;
-    if (location == null) {
-      return frameAsync.hasError
-          ? StateView.error(
-              context,
-              onRetry: () => ref.invalidate(telemetryStreamProvider),
-            )
-          : StateView.searching(context);
-    }
+    final location = ref.watch(usableFrameProvider)?.location;
+    if (location == null) return const TelemetryStateView();
     return ListView(
       padding: pagePadding(context, top: 0),
       children: [

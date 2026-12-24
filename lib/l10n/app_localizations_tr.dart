@@ -91,7 +91,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get filterUsed => 'Kullanılan';
 
   @override
-  String get cn0Unit => 'dBHz';
+  String get cn0Unit => 'dB-Hz';
 
   @override
   String get azimuthShort => 'Az';
@@ -304,7 +304,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String satelliteTooltipCn0(String label, String cn0) {
-    return '$label\nCN0: $cn0 dBHz';
+    return '$label\nCN0: $cn0 dB-Hz';
   }
 
   @override
@@ -559,7 +559,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dashAltitudeNote =>
-      'Deniz seviyesine değil, WGS84 elipsoidine göre';
+      'WGS84: deniz seviyesine değil, elipsoide göre';
 
   @override
   String dashSource(String source) {
@@ -630,9 +630,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get mapOfflineMessage =>
       'Harita görüntüleri yüklenemedi. Konumunuz gösterilmeye devam ediyor.';
-
-  @override
-  String get mapAttribution => '© OpenStreetMap contributors';
 
   @override
   String get mapRecentre => 'Konumuma ortala';
@@ -875,10 +872,227 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aboutLicences => 'Açık kaynak lisansları';
 
   @override
-  String get scaleZeroToFifty => '0–50 dBHz';
+  String get scaleZeroToFifty => '0–50 dB-Hz';
 
   @override
   String get compassMagneticLabel => 'MANYETİK YÖN';
+
+  @override
+  String get dashAltitudeMslNote => 'MSL: ortalama deniz seviyesine göre';
+
+  @override
+  String get stateNoProviderTitle => 'Konum kaynağı yok';
+
+  @override
+  String get stateNoProviderBody =>
+      'Bu cihaz uydu, Wi-Fi veya mobil ağ ile konum bulmayı desteklemiyor. Bu yüzden gösterilecek canlı veri yok.';
+
+  @override
+  String get dopTitle => 'UYDU DAĞILIMI (DOP)';
+
+  @override
+  String get dopHorizontal => 'Yatay';
+
+  @override
+  String get dopVertical => 'Dikey';
+
+  @override
+  String get dopPosition => 'Konum';
+
+  @override
+  String get dopExcellent => 'Mükemmel';
+
+  @override
+  String get dopGood => 'İyi';
+
+  @override
+  String get dopModerate => 'Orta';
+
+  @override
+  String get dopPoor => 'Zayıf';
+
+  @override
+  String get dopHint =>
+      'Düşük değer daha iyidir. Gökyüzüne yayılmış uydular değeri düşürür.';
+
+  @override
+  String get dopUnavailable => 'En az dört uydunun kullanılması gerekir.';
+
+  @override
+  String get sessionsTitle => 'Kayıtlı oturumlar';
+
+  @override
+  String get sessionEmptyTitle => 'Henüz oturum yok';
+
+  @override
+  String get sessionEmptyBody =>
+      'Rotanızı hız, irtifa ve sinyal verileriyle birlikte saklamak için bir oturum kaydedin. Kayıtlar bu cihazda tutulur.';
+
+  @override
+  String get sessionLoadFailed => 'Oturum yüklenemedi.';
+
+  @override
+  String get sessionListLoadFailed => 'Oturumlar yüklenemedi.';
+
+  @override
+  String get sessionRetry => 'Tekrar dene';
+
+  @override
+  String get sessionInterrupted => 'Yarıda kesildi';
+
+  @override
+  String get sessionActions => 'Diğer işlemler';
+
+  @override
+  String get sessionRename => 'Yeniden adlandır';
+
+  @override
+  String get sessionRenameTitle => 'Oturumu yeniden adlandır';
+
+  @override
+  String get sessionNameLabel => 'Oturum adı';
+
+  @override
+  String get sessionNameHelper => 'Tarihi kullanmak için boş bırakın';
+
+  @override
+  String get sessionSave => 'Kaydet';
+
+  @override
+  String get sessionCancel => 'İptal';
+
+  @override
+  String get sessionDelete => 'Sil';
+
+  @override
+  String get sessionDeleteTitle => 'Bu oturum silinsin mi?';
+
+  @override
+  String get sessionActionFailed => 'Değişiklik kaydedilemedi.';
+
+  @override
+  String get sessionExportGpx => 'GPX olarak dışa aktar';
+
+  @override
+  String get sessionExportCsv => 'CSV olarak dışa aktar';
+
+  @override
+  String get sessionExportFailed => 'Oturum dışa aktarılamadı.';
+
+  @override
+  String get sessionDistance => 'Mesafe';
+
+  @override
+  String get sessionDuration => 'Süre';
+
+  @override
+  String get sessionPoints => 'Nokta';
+
+  @override
+  String get sessionAvgSpeed => 'Ort. hız';
+
+  @override
+  String get sessionMaxSpeed => 'En yüksek hız';
+
+  @override
+  String get sessionMinAltitude => 'En düşük irtifa';
+
+  @override
+  String get sessionMaxAltitude => 'En yüksek irtifa';
+
+  @override
+  String get sessionAvgAccuracy => 'Ort. doğruluk';
+
+  @override
+  String get sessionBestAccuracy => 'En iyi doğruluk';
+
+  @override
+  String get sessionAvgCn0 => 'Ort. CN0';
+
+  @override
+  String get sessionAvgSatellites => 'Ort. kullanılan uydu';
+
+  @override
+  String get sessionAltitudeMsl => 'İrtifa, ortalama deniz seviyesine göredir.';
+
+  @override
+  String get sessionAltitudeEllipsoid =>
+      'İrtifa, deniz seviyesine değil WGS84 elipsoidine göredir.';
+
+  @override
+  String sessionChartSpeed(String unit) {
+    return 'Hız ($unit)';
+  }
+
+  @override
+  String sessionChartAltitude(String unit) {
+    return 'İrtifa ($unit)';
+  }
+
+  @override
+  String sessionChartAccuracy(String unit) {
+    return 'Yatay doğruluk ($unit)';
+  }
+
+  @override
+  String get sessionChartNoData => 'Grafik için yeterli veri yok';
+
+  @override
+  String get sessionMapExpand => 'Haritayı tam ekran aç';
+
+  @override
+  String get recordStart => 'Kaydı başlat';
+
+  @override
+  String get recordStop => 'Kaydı durdur';
+
+  @override
+  String get recordInProgress => 'Kayıt sürüyor';
+
+  @override
+  String get recordWaitingForPosition => 'Geçerli konum bekleniyor';
+
+  @override
+  String get recordForegroundNote => 'Uygulama arka plandayken kayıt duraklar.';
+
+  @override
+  String get recordStarted =>
+      'Kayıt başladı. Uygulama arka plandayken duraklar.';
+
+  @override
+  String get recordSaved => 'Oturum kaydedildi';
+
+  @override
+  String get recordNothingRecorded =>
+      'Geçerli konum alınamadığı için oturum kaydedilmedi.';
+
+  @override
+  String get recordStartFailed =>
+      'Kayıt başlatılamadı. Boş depolama alanını kontrol edin.';
+
+  @override
+  String get recordWriteFailed =>
+      'Depolama alanına yazılamadığı için kayıt durdu.';
+
+  @override
+  String sessionDeleteBody(String name) {
+    return '“$name” bu cihazdan kalıcı olarak silinecek.';
+  }
+
+  @override
+  String sessionPointCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nokta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recordElapsedSemantics(String elapsed) {
+    return 'Kaydı durdur, geçen süre $elapsed';
+  }
 
   @override
   String get learnScreenTitle => 'GNSS rehberi';
@@ -916,14 +1130,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get learnCn0Body =>
-      'C/N0 (CN0 olarak da yazılır), uydu sinyalinin arka plan gürültüsünden ne kadar ayrıştığını gösterir. Birimi dBHz’dir. Telefonlar için kabaca şöyle okuyabilirsiniz:\n\n• 20’nin altı: çok zayıf, çoğu zaman kullanılamaz\n• 20–30: zayıf ama kullanılabilir\n• 30–40: iyi\n• 40’ın üstü: çok güçlü, açık gökyüzünde görülür\n\nÖlçek logaritmiktir: 3 dB’lik artış, sinyal gücünün iki katına çıkması demektir. Ufka yakın uyduların sinyali genellikle daha zayıftır, çünkü atmosferde daha uzun yol alır ve daha çok engelle karşılaşır.\n\nGüçlü sinyal tek başına doğru konum anlamına gelmez. Uyduların dağılımı ve yansımalar da önemlidir.';
+      'C/N0 (CN0 olarak da yazılır), uydu sinyalinin arka plan gürültüsünden ne kadar ayrıştığını gösterir. Birimi dB-Hz’dir. Telefonlar için kabaca şöyle okuyabilirsiniz:\n\n• 20’nin altı: çok zayıf, çoğu zaman kullanılamaz\n• 20–30: zayıf ama kullanılabilir\n• 30–40: iyi\n• 40’ın üstü: çok güçlü, açık gökyüzünde görülür\n\nÖlçek logaritmiktir: 3 dB’lik artış, sinyal gücünün iki katına çıkması demektir. Ufka yakın uyduların sinyali genellikle daha zayıftır, çünkü atmosferde daha uzun yol alır ve daha çok engelle karşılaşır.\n\nGüçlü sinyal tek başına doğru konum anlamına gelmez. Uyduların dağılımı ve yansımalar da önemlidir.';
 
   @override
   String get learnDopTitle => 'Uydu dağılımı ve DOP';
 
   @override
   String get learnDopBody =>
-      'DOP (dilution of precision), uyduların gökyüzündeki dağılımının ölçüm hatalarını ne kadar büyüttüğünü gösterir. Düşük değer daha iyidir.\n\n• 2’nin altı: mükemmel\n• 2–5: iyi\n• 5–10: orta\n• 10’un üstü: zayıf\n\nUzaklık ölçümlerindeki hata 3 metre, DOP 2 ise konumda yaklaşık 6 metre hata beklenir. HDOP yatay konumu, VDOP yüksekliği, PDOP ise ikisini birlikte ifade eder.\n\nGökyüzüne yayılmış uydular düşük DOP sağlar. Örneğin dar bir sokakta olduğu gibi tek yönde toplanmış uydular DOP’u yükseltir. İrtifa genellikle yatay konumdan daha az doğrudur, çünkü kullanılabilen uyduların tümü üstünüzdedir, altınızda hiç uydu yoktur.';
+      'DOP (dilution of precision), uyduların gökyüzündeki dağılımının ölçüm hatalarını ne kadar büyüttüğünü gösterir. Düşük değer daha iyidir.\n\n• 2’nin altı: mükemmel\n• 2–5: iyi\n• 5–10: orta\n• 10’un üstü: zayıf\n\nUzaklık ölçümlerindeki hata 3 metre, DOP 2 ise konumda yaklaşık 6 metre hata beklenir. HDOP yatay konumu, VDOP yüksekliği, PDOP ise ikisini birlikte ifade eder.\n\nGökyüzüne yayılmış uydular düşük DOP sağlar. Örneğin dar bir sokakta olduğu gibi tek yönde toplanmış uydular DOP’u yükseltir. İrtifa genellikle yatay konumdan daha az doğrudur, çünkü kullanılabilen uyduların tümü üstünüzdedir, altınızda hiç uydu yoktur.\n\nNaviscope bu değerleri konumda kullanılan uydulardan hesaplar ve Uydular ekranında gösterir. Bunun için en az dört uydu gerekir.';
 
   @override
   String get learnMultipathTitle => 'Çok yollu yayılım: yansıyan sinyaller';
@@ -944,7 +1158,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get learnNumbersBody =>
-      '• Yatay doğruluk bir yarıçaptır. Telefon, %68 olasılıkla bu çemberin içinde olduğunuzu tahmin eder. Yani yaklaşık üç ölçümden birinde çemberin dışında olabilirsiniz.\n• İrtifa, deniz seviyesinden değil, Dünya’nın düzgün bir modeli olan WGS84 elipsoidinden yüksekliktir. İkisi arasındaki fark 100 metreyi bulabilir. Türkiye’de gösterilen değer, deniz seviyesine göre yükseklikten genellikle 20–40 metre fazladır.\n• Hız çoğunlukla sinyallerdeki Doppler kaymasından hesaplanır ve çoğu zaman konumun kendisinden daha hassastır.\n• Yön, hareket ettiğiniz doğrultudur. Dururken böyle bir doğrultu olmadığı için boş görünebilir veya pusuladan alınabilir.';
+      '• Yatay doğruluk bir yarıçaptır. Telefon, %68 olasılıkla bu çemberin içinde olduğunuzu tahmin eder. Yani yaklaşık üç ölçümden birinde çemberin dışında olabilirsiniz.\n• MSL etiketli irtifa, haritalardaki gibi ortalama deniz seviyesinden yüksekliktir. Uydular ise aslında Dünya’nın düzgün bir modeli olan WGS84 elipsoidinden yüksekliği ölçer. Telefon bu değeri çeviremezse Naviscope onu WGS84 etiketiyle gösterir. İkisi arasındaki fark 100 metreyi bulabilir. Türkiye’de WGS84 değeri genellikle 20–40 metre daha yüksektir.\n• Hız çoğunlukla sinyallerdeki Doppler kaymasından hesaplanır ve çoğu zaman konumun kendisinden daha hassastır.\n• Yön, hareket ettiğiniz doğrultudur. Dururken böyle bir doğrultu olmadığı için boş görünebilir veya pusuladan alınabilir.';
 
   @override
   String get learnTipsTitle => 'Daha iyi konum için ipuçları';

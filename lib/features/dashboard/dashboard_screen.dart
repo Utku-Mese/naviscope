@@ -11,6 +11,7 @@ import '../../domain/models/location_sample.dart';
 import '../../domain/models/telemetry_frame.dart';
 import '../../l10n/extensions/gnss_fix_type_l10n.dart';
 import '../../shared/age_text.dart';
+import '../../shared/altitude.dart';
 import '../../shared/fix_status.dart';
 import '../../shared/layout.dart';
 import '../../shared/widgets/app_card.dart';
@@ -18,8 +19,8 @@ import '../../shared/widgets/constellation_donut.dart';
 import '../../shared/widgets/live_indicator.dart';
 import '../../shared/widgets/sparkline_chart.dart';
 import '../../shared/widgets/stat_card.dart';
-import '../../shared/widgets/state_view.dart';
 import '../../shared/widgets/status_banner.dart';
+import '../../shared/widgets/telemetry_state_view.dart';
 import '../../state/providers.dart';
 import '../../state/telemetry_notifier.dart';
 import '../permission/location_access.dart';
@@ -37,8 +38,7 @@ class DashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final frameAsync = ref.watch(telemetryStreamProvider);
-    final frame = frameAsync.valueOrNull;
+    final frame = ref.watch(usableFrameProvider);
     final fixStatus = ref.watch(fixStatusProvider);
 
     return Scaffold(
@@ -59,14 +59,9 @@ class DashboardScreen extends ConsumerWidget {
         ),
         actions: const [RecordingButton(), SizedBox(width: 8)],
       ),
-      body: switch (frameAsync) {
-        _ when frame != null => _LiveDashboard(frame: frame),
-        AsyncError() => StateView.error(
-            context,
-            onRetry: () => ref.invalidate(telemetryStreamProvider),
-          ),
-        _ => StateView.searching(context),
-      },
+      body: frame != null
+          ? _LiveDashboard(frame: frame)
+          : const TelemetryStateView(),
     );
   }
 }
@@ -90,7 +85,7 @@ class _LiveDashboard extends ConsumerWidget {
     final location = frame.location;
     final gnss = frame.gnss;
     final isLive = !fixStatus.isStale;
-    final altitude = formatter.altitude(location.altitude);
+    final altitude = formatter.altitude(location.bestAltitude);
 
     return ListView(
       padding: pagePadding(context),
@@ -125,7 +120,11 @@ class _LiveDashboard extends ConsumerWidget {
           value: altitude.value,
           unit: altitude.isMissing ? null : altitude.unit,
           isLive: isLive && !altitude.isMissing,
-          subLabel: l10n.dashAltitudeNote,
+          subLabel: altitude.isMissing
+              ? null
+              : location.altitudeMsl != null
+                  ? l10n.dashAltitudeMslNote
+                  : l10n.dashAltitudeNote,
         ),
         const SizedBox(height: 10),
         MetricGrid(location: location, formatter: formatter, isLive: isLive),

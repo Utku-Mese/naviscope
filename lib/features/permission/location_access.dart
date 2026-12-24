@@ -67,8 +67,16 @@ class DeviceLocationAccessService implements LocationAccessService {
 
   @override
   Future<LocationAccess> check() async {
+    var permission = await _level(await Geolocator.checkPermission());
+    // Geolocator learns this only by asking. permission_handler remembers a
+    // final refusal, so the button leads to the settings right away.
+    if (permission == LocationPermissionLevel.denied &&
+        await NaviPermissionHandler().checkLocationPermission() ==
+            NaviPermissionStatus.permanentlyDenied) {
+      permission = LocationPermissionLevel.blocked;
+    }
     return LocationAccess(
-      permission: await _level(await Geolocator.checkPermission()),
+      permission: permission,
       servicesEnabled: await Geolocator.isLocationServiceEnabled(),
     );
   }
@@ -218,7 +226,7 @@ class LocationAccessNotifier extends StateNotifier<LocationAccess?> {
   void _apply(LocationAccess next) {
     if (!mounted) return;
     final previous = state;
-    // checkPermission cannot tell "blocked" from "denied"; keep what the last
+    // check() cannot always tell "blocked" from "denied"; keep what the last
     // request found out until access is granted.
     if (previous?.permission == LocationPermissionLevel.blocked &&
         next.permission == LocationPermissionLevel.denied &&

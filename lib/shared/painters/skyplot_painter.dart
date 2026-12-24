@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../domain/models/satellite_info.dart';
+import '../unique_satellites.dart';
 
 /// Position of an azimuth and elevation on a sky plot, relative to its centre:
 /// the zenith is in the middle, the horizon on the rim, north up, east right.
@@ -115,7 +116,9 @@ class SkyplotPainter extends CustomPainter {
   }
 
   void _drawSatellites(Canvas canvas, Offset center, double radius) {
-    for (final sat in satellites) {
+    for (final sat in satellites.unique) {
+      // Its place in the sky is not known yet.
+      if (!sat.hasSkyPosition) continue;
       final pos = _satellitePosition(center, radius, sat);
       final color = sat.constellation.color;
       final isUsed = sat.usedInFix;

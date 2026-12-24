@@ -1,49 +1,47 @@
 import 'dart:async';
-import 'dart:io';
-
-import 'package:flutter_compass/flutter_compass.dart';
-import 'package:geolocator/geolocator.dart';
 
 import '../../core/permissions/permission_handler.dart';
-import '../channels/gnss_channel.dart';
 import '../../domain/enums/gnss_capability_level.dart';
-import '../../domain/enums/gnss_fix_type.dart';
+import '../../domain/enums/telemetry_issue.dart';
 import '../../domain/models/device_capabilities.dart';
-import '../../domain/models/gnss_snapshot.dart';
-import '../../domain/models/location_sample.dart';
 import '../../domain/models/telemetry_frame.dart';
 import '../../domain/repositories/telemetry_repository.dart';
+import '../channels/gnss_channel.dart';
 
-/// Android GNSS provider: native [GnssTelemetryPlugin] stream plus a
-/// Geolocator stream so fused / network fixes still arrive when
-/// [LocationManager] GPS is idle (common on emulators and some indoor cases).
+/// Android telemetry from the native [GnssTelemetryPlugin], which merges GPS,
+/// network and fused fixes with the satellite status.
 class AndroidGnssProvider implements TelemetryRepository {
-  final _controller = StreamController<TelemetryFrame>.broadcast();
-  StreamSubscription<Map<String, dynamic>>? _nativeSub;
-  StreamSubscription<Position>? _geoSub;
-  StreamSubscription<CompassEvent>? _compassSub;
-  GnssSnapshot? _lastGnss;
-  DateTime? _lastNativeFrameAt;
-  double? _lastCompassHeading;
-  DateTime? _lastCompassHeadingAt;
+  AndroidGnssProvider({Stream<Map<String, dynamic>> Function()? rawStream})
+      : _openRawStream = rawStream ?? (() => GnssChannel.rawStream);
 
-  static const _nativeFreshWindow = Duration(seconds: 2);
-  static const _compassFreshWindow = Duration(seconds: 2);
-  static const _minSpeedForCourseHeadingMs = 1.0;
+  final Stream<Map<String, dynamic>> Function() _openRawStream;
+  final _frames = StreamController<TelemetryFrame>.broadcast();
+  final _issues = StreamController<TelemetryIssue?>.broadcast();
+  StreamSubscription<Map<String, dynamic>>? _nativeSub;
+  TelemetryIssue? _lastIssue;
+
+  // Start and stop calls can overlap (rebuilds, app switches). They run one
+  // after another and only the latest wish counts.
+  bool _wanted = false;
+  bool _disposed = false;
+  Future<void> _queue = Future.value();
 
   @override
-  Stream<TelemetryFrame> get telemetryStream => _controller.stream;
+  Stream<TelemetryFrame> get telemetryStream => _frames.stream;
+
+  @override
+  Stream<TelemetryIssue?> get issues => _issues.stream;
 
   @override
   Future<DeviceCapabilities> getCapabilities() async {
-    // Always ask native — permission (fine vs coarse) can change in Settings
+    // Always ask native: precise vs approximate access can change in Settings
     // without recreating this repository instance.
     try {
       final map = await GnssChannel.getCapabilities();
       return DeviceCapabilities.fromMap(map);
     } catch (_) {
-      return DeviceCapabilities(
-        isAndroid: Platform.isAndroid,
+      return const DeviceCapabilities(
+        isAndroid: true,
         isIOS: false,
         platformVersion: 'Android',
         gnssLevel: GnssCapabilityLevel.partialAndroid,
@@ -58,141 +56,78 @@ class AndroidGnssProvider implements TelemetryRepository {
   }
 
   @override
-  Future<bool> requestPermission() async {
-    final handler = NaviPermissionHandler();
-    var status = await handler.checkLocationPermission();
-    if (status == NaviPermissionStatus.granted) return true;
-    if (status == NaviPermissionStatus.permanentlyDenied) return false;
-    status = await handler.requestLocationPermission();
-    return status == NaviPermissionStatus.granted;
+  Future<bool> hasPermission() async =>
+      await NaviPermissionHandler().checkLocationPermission() ==
+      NaviPermissionStatus.granted;
+
+  @override
+  Future<bool> requestPermission() async =>
+      await NaviPermissionHandler().requestLocationPermission() ==
+      NaviPermissionStatus.granted;
+
+  @override
+  Future<void> startListening() {
+    _wanted = true;
+    return _queue = _queue.then((_) => _apply());
   }
 
   @override
-  Future<void> startListening() async {
-    await _nativeSub?.cancel();
-    await _geoSub?.cancel();
-    await _compassSub?.cancel();
-    _lastGnss = null;
-    _lastNativeFrameAt = null;
-    _lastCompassHeading = null;
-    _lastCompassHeadingAt = null;
+  Future<void> stopListening() {
+    _wanted = false;
+    return _queue = _queue.then((_) => _apply());
+  }
 
-    try {
-      _nativeSub = GnssChannel.rawStream.listen(
-        (map) {
-          try {
-            final frame = TelemetryFrame.fromMap(map);
-            // Location-only native frames are high-frequency; do not use them to
-            // suppress Geolocator or we never merge cached GNSS onto fused fixes.
-            if (frame.gnss != null) {
-              _lastNativeFrameAt = DateTime.now();
-              _lastGnss = frame.gnss;
-            }
-            _controller.add(frame);
-          } catch (e) {
-            _controller.addError(e);
-          }
-        },
-        onError: _controller.addError,
-      );
-    } catch (e) {
-      _controller.addError(e);
-    }
-
-    // Re-run native startListening so [registerGnssStatusIfNeeded] can attach
-    // after precise location is enabled in system settings (stream may stay up).
-    if (Platform.isAndroid) {
+  Future<void> _apply() async {
+    if (!_wanted || _disposed) {
+      final sub = _nativeSub;
+      _nativeSub = null;
       try {
-        await GnssChannel.startListening();
+        await sub?.cancel();
       } catch (_) {}
+      return;
     }
-
-    const settings = LocationSettings(
-      accuracy: LocationAccuracy.best,
-      distanceFilter: 0,
-    );
+    if (_nativeSub == null) {
+      _nativeSub = _openRawStream().listen(_onNativeEvent, onError: (_) {});
+      return;
+    }
+    // Already attached: let native re-check permission and report its status.
     try {
-      _geoSub = Geolocator.getPositionStream(locationSettings: settings).listen(
-        (pos) => _emitFusedIfNeeded(pos),
-        onError: (_) {},
-      );
-    } catch (_) {}
-
-    try {
-      _compassSub = FlutterCompass.events?.listen((event) {
-        final h = event.heading;
-        if (h == null || h.isNaN) return;
-        _lastCompassHeading = h;
-        _lastCompassHeadingAt = DateTime.now();
-      });
-    } catch (_) {}
-
-    unawaited(_bootstrapGeoPosition());
-  }
-
-  Future<void> _bootstrapGeoPosition() async {
-    try {
-      final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-        ),
-      );
-      _emitFusedIfNeeded(pos);
+      await GnssChannel.startListening();
     } catch (_) {}
   }
 
-  void _emitFusedIfNeeded(Position pos) {
-    final t = DateTime.now();
-    final nativeFresh = _lastNativeFrameAt != null &&
-        t.difference(_lastNativeFrameAt!) < _nativeFreshWindow;
-    if (nativeFresh) return;
-
-    final courseHeading = (pos.heading.isNaN || pos.heading < 0)
-        ? null
-        : pos.heading;
-    final useCourseHeading =
-        pos.speed >= _minSpeedForCourseHeadingMs && courseHeading != null;
-    final compassFresh = _lastCompassHeadingAt != null &&
-        t.difference(_lastCompassHeadingAt!) < _compassFreshWindow;
-    final fusedHeading =
-        useCourseHeading ? courseHeading : (compassFresh ? _lastCompassHeading : null);
-
-    final sample = LocationSample(
-      latitude: pos.latitude,
-      longitude: pos.longitude,
-      altitude: pos.altitude,
-      speed: pos.speed,
-      heading: fusedHeading,
-      horizontalAccuracy: pos.accuracy,
-      verticalAccuracy: pos.altitudeAccuracy,
-      timestamp: pos.timestamp,
-      source: LocationSource.fused,
-    );
-    _controller.add(TelemetryFrame(
-      location: sample,
-      gnss: _lastGnss,
-      receivedAt: t,
-    ));
+  void _onNativeEvent(Map<String, dynamic> map) {
+    if (_disposed) return;
+    final status = map['status'];
+    if (status is String) {
+      _onStatus(status);
+      return;
+    }
+    try {
+      _frames.add(TelemetryFrame.fromMap(map));
+    } catch (_) {
+      // A malformed frame is dropped; the next one arrives within a second.
+    }
   }
 
-  @override
-  Future<void> stopListening() async {
-    await _nativeSub?.cancel();
-    _nativeSub = null;
-    await _geoSub?.cancel();
-    _geoSub = null;
-    await _compassSub?.cancel();
-    _compassSub = null;
-    try {
-      await GnssChannel.stopListening();
-    } catch (_) {}
+  void _onStatus(String status) {
+    final issue = switch (status) {
+      'permissionDenied' => TelemetryIssue.permissionDenied,
+      'locationDisabled' => TelemetryIssue.locationServicesDisabled,
+      'noProvider' => TelemetryIssue.noProvider,
+      _ => null,
+    };
+    if (issue == null && _lastIssue == null) return;
+    _lastIssue = issue;
+    _issues.add(issue);
   }
 
   @override
   void dispose() {
-    _nativeSub?.cancel();
-    _geoSub?.cancel();
-    _compassSub?.cancel();
-    _controller.close();
+    _disposed = true;
+    unawaited(_nativeSub?.cancel());
+    _nativeSub = null;
+    _frames.close();
+    _issues.close();
   }
 }

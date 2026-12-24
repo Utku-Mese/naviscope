@@ -26,6 +26,10 @@ class SatelliteListItem extends ConsumerWidget {
     final isUsed = satellite.usedInFix;
     final band = hasCarrierFrequency ? satellite.carrierBandLabel : null;
 
+    String angle(double degrees) => satellite.hasSkyPosition
+        ? '${degrees.toStringAsFixed(0)}°'
+        : l10n.emDash;
+
     return MergeSemantics(
       child: Container(
         decoration: BoxDecoration(
@@ -86,8 +90,8 @@ class SatelliteListItem extends ConsumerWidget {
                 ),
                 const SizedBox(width: 14),
                 Text(
-                  '${l10n.azimuthShort} ${satellite.azimuthDegrees.toStringAsFixed(0)}°'
-                  '  ${l10n.elevationShort} ${satellite.elevationDegrees.toStringAsFixed(0)}°',
+                  '${l10n.azimuthShort} ${angle(satellite.azimuthDegrees)}'
+                  '  ${l10n.elevationShort} ${angle(satellite.elevationDegrees)}',
                   style: AppTypography.monoSmall,
                 ),
               ],

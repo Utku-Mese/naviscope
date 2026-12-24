@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:naviscope/domain/enums/gnss_constellation.dart';
+import 'package:naviscope/domain/models/satellite_info.dart';
 import 'package:naviscope/features/tools/speedometer/speed_stats.dart';
 import 'package:naviscope/features/tools/speedometer/speedometer_screen.dart';
 import 'package:naviscope/l10n/extensions/direction_l10n.dart';
 import 'package:naviscope/shared/fix_status.dart';
 import 'package:naviscope/shared/localized_upper.dart';
 import 'package:naviscope/shared/painters/skyplot_painter.dart';
+import 'package:naviscope/shared/unique_satellites.dart';
 import 'package:naviscope/shared/widgets/smooth_rotation.dart';
 
 void main() {
@@ -106,6 +109,18 @@ void main() {
       expect(freshness.statusAt(at(3611)).isStale, isFalse);
     });
 
+    test('uses the age measured by the phone when there is one', () {
+      final freshness = FixFreshness()
+        ..addFrame(
+          fixTime: at(0),
+          receivedAt: at(0),
+          age: const Duration(seconds: 4),
+        );
+      expect(freshness.statusAt(at(5)).isStale, isFalse);
+      expect(freshness.statusAt(at(7)),
+          const FixStatus.stale(Duration(seconds: 11)));
+    });
+
     test('works on a phone whose clock is wrong', () {
       const offset = 7200;
       final freshness = FixFreshness();
@@ -139,6 +154,20 @@ void main() {
     expect(gaugeScale(19.5), 60);
     expect(gaugeScale(130), 200);
     expect(gaugeScale(1500), greaterThan(1500));
+  });
+
+  test('counts a dual-frequency satellite once and prefers the used signal',
+      () {
+    SatelliteInfo signal(int svid, {bool used = false}) => SatelliteInfo(
+          svid: svid,
+          constellation: GnssConstellation.gps,
+          cn0DbHz: 30,
+          azimuthDegrees: 10,
+          elevationDegrees: 10,
+          usedInFix: used,
+        );
+    final unique = [signal(1), signal(2), signal(1, used: true)].unique;
+    expect(unique.map((s) => (s.svid, s.usedInFix)), [(1, true), (2, false)]);
   });
 
   test('sky plot puts north up, east right and the zenith in the middle', () {

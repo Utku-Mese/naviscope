@@ -10,6 +10,7 @@ import '../../domain/models/gnss_snapshot.dart';
 import '../../features/permission/location_access.dart';
 import '../../state/providers.dart';
 import 'state_view.dart';
+import 'telemetry_state_view.dart';
 
 /// Builds [builder] once satellites have been received. Until then it says
 /// why there are none: no receiver, no precise location, or still searching.
@@ -22,9 +23,9 @@ class SatelliteGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final capsAsync = ref.watch(deviceCapabilitiesProvider);
-    final frameAsync = ref.watch(telemetryStreamProvider);
+    final frame = ref.watch(usableFrameProvider);
     final caps = capsAsync.valueOrNull;
-    final gnss = frameAsync.valueOrNull?.gnss;
+    final gnss = frame?.gnss;
 
     if (caps != null &&
         caps.gnssLevel.canShowSatellites &&
@@ -34,7 +35,7 @@ class SatelliteGate extends ConsumerWidget {
     }
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: _reason(context, ref, capsAsync, frameAsync),
+      body: _reason(context, ref, capsAsync),
     );
   }
 
@@ -42,7 +43,6 @@ class SatelliteGate extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     AsyncValue<DeviceCapabilities> capsAsync,
-    AsyncValue<Object> frameAsync,
   ) {
     final l10n = AppLocalizations.of(context)!;
     final caps = capsAsync.valueOrNull;
@@ -102,11 +102,8 @@ class SatelliteGate extends ConsumerWidget {
         onAction: ref.read(locationAccessProvider.notifier).requestPrecise,
       );
     }
-    if (frameAsync.hasError && !frameAsync.hasValue) {
-      return StateView.error(
-        context,
-        onRetry: () => ref.invalidate(telemetryStreamProvider),
-      );
+    if (ref.watch(telemetryStreamProvider).hasError) {
+      return const TelemetryStateView();
     }
     return StateView(
       icon: Icons.satellite_alt_outlined,

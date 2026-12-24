@@ -10,6 +10,7 @@ import '../../domain/models/satellite_info.dart';
 import '../../shared/layout.dart';
 import '../../shared/widgets/satellite_gate.dart';
 import 'widgets/constellation_filter.dart';
+import 'widgets/dop_card.dart';
 import 'widgets/satellite_list_item.dart';
 import 'widgets/signal_bars_panel.dart';
 
@@ -77,6 +78,8 @@ class _SatellitesScreenState extends State<SatellitesScreen> {
             padding: padding.copyWith(bottom: 0),
             sliver: SliverList.list(children: [
               SignalBarsPanel(satellites: gnss.satellites),
+              const SizedBox(height: 10),
+              DopCard(dop: gnss.dop),
               const SizedBox(height: 4),
               ConstellationFilter(
                 // A chosen system stays listed even while it has no signal,

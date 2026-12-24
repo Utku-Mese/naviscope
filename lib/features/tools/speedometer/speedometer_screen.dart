@@ -10,7 +10,7 @@ import '../../../domain/models/telemetry_frame.dart';
 import '../../../shared/fix_status.dart';
 import '../../../shared/layout.dart';
 import '../../../shared/widgets/stat_card.dart';
-import '../../../shared/widgets/state_view.dart';
+import '../../../shared/widgets/telemetry_state_view.dart';
 import '../../../state/providers.dart';
 import '../../permission/location_gate.dart';
 import '../../settings/settings_notifier.dart';
@@ -59,20 +59,14 @@ class _SpeedometerState extends ConsumerState<_Speedometer> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final frameAsync = ref.watch(telemetryStreamProvider);
     final isStale = ref.watch(fixStatusProvider.select((s) => s.isStale));
     final formatter = ref.watch(unitFormatterProvider);
-    final frame = frameAsync.valueOrNull;
+    final frame = ref.watch(usableFrameProvider);
 
     if (frame == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.speedometerTitle)),
-        body: frameAsync.hasError
-            ? StateView.error(
-                context,
-                onRetry: () => ref.invalidate(telemetryStreamProvider),
-              )
-            : StateView.searching(context),
+        body: const TelemetryStateView(),
       );
     }
 

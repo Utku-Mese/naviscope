@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:naviscope/l10n/app_localizations.dart';
 
-import '../../app/theme/app_colors.dart';
-import '../../shared/widgets/state_view.dart';
+import '../../shared/widgets/telemetry_state_view.dart';
 import 'location_access.dart';
 import 'permission_view.dart';
 
@@ -45,14 +43,6 @@ class LocationGateBody extends ConsumerWidget {
         isBlocked: access.permission == LocationPermissionLevel.blocked,
       );
     }
-    final l10n = AppLocalizations.of(context)!;
-    return StateView(
-      icon: Icons.location_off_outlined,
-      color: AppColors.warningAmber,
-      title: l10n.stateServicesOffTitle,
-      message: l10n.stateServicesOffBody,
-      actionLabel: l10n.stateServicesOffAction,
-      onAction: ref.read(locationAccessProvider.notifier).openLocationSettings,
-    );
+    return const LocationOffView();
   }
 }

@@ -91,7 +91,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterUsed => 'Used';
 
   @override
-  String get cn0Unit => 'dBHz';
+  String get cn0Unit => 'dB-Hz';
 
   @override
   String get azimuthShort => 'Az';
@@ -304,7 +304,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String satelliteTooltipCn0(String label, String cn0) {
-    return '$label\nCN0: $cn0 dBHz';
+    return '$label\nCN0: $cn0 dB-Hz';
   }
 
   @override
@@ -559,7 +559,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashVerticalAccuracy => 'Vertical acc.';
 
   @override
-  String get dashAltitudeNote => 'Above the WGS84 ellipsoid, not sea level';
+  String get dashAltitudeNote => 'WGS84: above the ellipsoid, not sea level';
 
   @override
   String dashSource(String source) {
@@ -630,9 +630,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mapOfflineMessage =>
       'Map images could not be loaded. Your position is still shown.';
-
-  @override
-  String get mapAttribution => '© OpenStreetMap contributors';
 
   @override
   String get mapRecentre => 'Centre on my position';
@@ -873,10 +870,229 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutLicences => 'Open source licences';
 
   @override
-  String get scaleZeroToFifty => '0–50 dBHz';
+  String get scaleZeroToFifty => '0–50 dB-Hz';
 
   @override
   String get compassMagneticLabel => 'MAGNETIC HEADING';
+
+  @override
+  String get dashAltitudeMslNote => 'MSL: above mean sea level';
+
+  @override
+  String get stateNoProviderTitle => 'No location source';
+
+  @override
+  String get stateNoProviderBody =>
+      'This device offers no satellite, Wi-Fi or mobile network positioning, so there is no live data to show.';
+
+  @override
+  String get dopTitle => 'SATELLITE GEOMETRY (DOP)';
+
+  @override
+  String get dopHorizontal => 'Horizontal';
+
+  @override
+  String get dopVertical => 'Vertical';
+
+  @override
+  String get dopPosition => 'Position';
+
+  @override
+  String get dopExcellent => 'Excellent';
+
+  @override
+  String get dopGood => 'Good';
+
+  @override
+  String get dopModerate => 'Moderate';
+
+  @override
+  String get dopPoor => 'Poor';
+
+  @override
+  String get dopHint =>
+      'Lower is better. Satellites spread over the whole sky give low values.';
+
+  @override
+  String get dopUnavailable => 'Needs at least four satellites in use.';
+
+  @override
+  String get sessionsTitle => 'Recorded sessions';
+
+  @override
+  String get sessionEmptyTitle => 'No sessions yet';
+
+  @override
+  String get sessionEmptyBody =>
+      'Record a session to keep your track together with speed, altitude and signal data. Recordings are stored on this device.';
+
+  @override
+  String get sessionLoadFailed => 'The session could not be loaded.';
+
+  @override
+  String get sessionListLoadFailed => 'The sessions could not be loaded.';
+
+  @override
+  String get sessionRetry => 'Try again';
+
+  @override
+  String get sessionInterrupted => 'Interrupted';
+
+  @override
+  String get sessionActions => 'More actions';
+
+  @override
+  String get sessionRename => 'Rename';
+
+  @override
+  String get sessionRenameTitle => 'Rename session';
+
+  @override
+  String get sessionNameLabel => 'Session name';
+
+  @override
+  String get sessionNameHelper => 'Leave empty to use the date';
+
+  @override
+  String get sessionSave => 'Save';
+
+  @override
+  String get sessionCancel => 'Cancel';
+
+  @override
+  String get sessionDelete => 'Delete';
+
+  @override
+  String get sessionDeleteTitle => 'Delete this session?';
+
+  @override
+  String get sessionActionFailed => 'The change could not be saved.';
+
+  @override
+  String get sessionExportGpx => 'Export as GPX';
+
+  @override
+  String get sessionExportCsv => 'Export as CSV';
+
+  @override
+  String get sessionExportFailed => 'The session could not be exported.';
+
+  @override
+  String get sessionDistance => 'Distance';
+
+  @override
+  String get sessionDuration => 'Duration';
+
+  @override
+  String get sessionPoints => 'Points';
+
+  @override
+  String get sessionAvgSpeed => 'Avg. speed';
+
+  @override
+  String get sessionMaxSpeed => 'Max. speed';
+
+  @override
+  String get sessionMinAltitude => 'Min. altitude';
+
+  @override
+  String get sessionMaxAltitude => 'Max. altitude';
+
+  @override
+  String get sessionAvgAccuracy => 'Avg. accuracy';
+
+  @override
+  String get sessionBestAccuracy => 'Best accuracy';
+
+  @override
+  String get sessionAvgCn0 => 'Avg. CN0';
+
+  @override
+  String get sessionAvgSatellites => 'Avg. satellites used';
+
+  @override
+  String get sessionAltitudeMsl => 'Altitude is measured from mean sea level.';
+
+  @override
+  String get sessionAltitudeEllipsoid =>
+      'Altitude is measured from the WGS84 ellipsoid, not from sea level.';
+
+  @override
+  String sessionChartSpeed(String unit) {
+    return 'Speed ($unit)';
+  }
+
+  @override
+  String sessionChartAltitude(String unit) {
+    return 'Altitude ($unit)';
+  }
+
+  @override
+  String sessionChartAccuracy(String unit) {
+    return 'Horizontal accuracy ($unit)';
+  }
+
+  @override
+  String get sessionChartNoData => 'Not enough data for a chart';
+
+  @override
+  String get sessionMapExpand => 'Open full map';
+
+  @override
+  String get recordStart => 'Start recording';
+
+  @override
+  String get recordStop => 'Stop recording';
+
+  @override
+  String get recordInProgress => 'Recording';
+
+  @override
+  String get recordWaitingForPosition => 'Waiting for a valid position';
+
+  @override
+  String get recordForegroundNote =>
+      'Recording pauses while the app is in the background.';
+
+  @override
+  String get recordStarted =>
+      'Recording started. It pauses while the app is in the background.';
+
+  @override
+  String get recordSaved => 'Session saved';
+
+  @override
+  String get recordNothingRecorded =>
+      'No valid position was received, so nothing was saved.';
+
+  @override
+  String get recordStartFailed =>
+      'Recording could not start. Check the free storage space.';
+
+  @override
+  String get recordWriteFailed =>
+      'Recording stopped because the storage could not be written.';
+
+  @override
+  String sessionDeleteBody(String name) {
+    return '“$name” will be permanently removed from this device.';
+  }
+
+  @override
+  String sessionPointCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recordElapsedSemantics(String elapsed) {
+    return 'Stop recording, $elapsed elapsed';
+  }
 
   @override
   String get learnScreenTitle => 'GNSS guide';
@@ -914,14 +1130,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnCn0Body =>
-      'C/N0, also written CN0, shows how far a satellite’s signal stands out from the background noise. The unit is dBHz. As a rule of thumb for phones:\n\n• Below 20: very weak, often unusable\n• 20 to 30: weak but usable\n• 30 to 40: good\n• Above 40: very strong, typical under an open sky\n\nThe scale is logarithmic: 3 dB more means twice the signal power. Satellites near the horizon are usually weaker, because their signal travels further through the atmosphere and past more obstacles.\n\nA strong signal alone does not guarantee an accurate position. Geometry and reflections matter too.';
+      'C/N0, also written CN0, shows how far a satellite’s signal stands out from the background noise. The unit is dB-Hz. As a rule of thumb for phones:\n\n• Below 20: very weak, often unusable\n• 20 to 30: weak but usable\n• 30 to 40: good\n• Above 40: very strong, typical under an open sky\n\nThe scale is logarithmic: 3 dB more means twice the signal power. Satellites near the horizon are usually weaker, because their signal travels further through the atmosphere and past more obstacles.\n\nA strong signal alone does not guarantee an accurate position. Geometry and reflections matter too.';
 
   @override
   String get learnDopTitle => 'Geometry and DOP';
 
   @override
   String get learnDopBody =>
-      'DOP means dilution of precision. It describes how the arrangement of satellites in the sky magnifies measurement errors. Lower is better.\n\n• Below 2: excellent\n• 2 to 5: good\n• 5 to 10: moderate\n• Above 10: poor\n\nIf ranging errors are 3 metres and the DOP is 2, expect a position error of roughly 6 metres. HDOP covers the horizontal position, VDOP the height and PDOP both together.\n\nSatellites spread over the whole sky give a low DOP. Satellites bunched in one direction, for example above a narrow street, give a high one. Altitude is usually less accurate than position, because all usable satellites are above you and none below.';
+      'DOP means dilution of precision. It describes how the arrangement of satellites in the sky magnifies measurement errors. Lower is better.\n\n• Below 2: excellent\n• 2 to 5: good\n• 5 to 10: moderate\n• Above 10: poor\n\nIf ranging errors are 3 metres and the DOP is 2, expect a position error of roughly 6 metres. HDOP covers the horizontal position, VDOP the height and PDOP both together.\n\nSatellites spread over the whole sky give a low DOP. Satellites bunched in one direction, for example above a narrow street, give a high one. Altitude is usually less accurate than position, because all usable satellites are above you and none below.\n\nNaviscope calculates these values from the satellites used in the fix and shows them on the Satellites screen. It needs at least four of them.';
 
   @override
   String get learnMultipathTitle => 'Multipath: reflected signals';
@@ -942,7 +1158,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnNumbersBody =>
-      '• Horizontal accuracy is a radius. The phone estimates a 68% chance that you are inside that circle, so about one time in three you are outside it.\n• Altitude is the height above the WGS84 ellipsoid, a smooth model of the Earth, not above sea level. The two can differ by up to about 100 metres. In Türkiye the value shown is typically some 20 to 40 metres higher than the height above sea level.\n• Speed usually comes from the Doppler shift of the signals. It is often more precise than the position itself.\n• Heading is the direction in which you are travelling. When you stand still there is no such direction, so it may be missing or taken from the compass.';
+      '• Horizontal accuracy is a radius. The phone estimates a 68% chance that you are inside that circle, so about one time in three you are outside it.\n• Altitude marked MSL is the height above mean sea level, as on maps. Satellites actually measure the height above the WGS84 ellipsoid, a smooth model of the Earth. If the phone cannot convert it, Naviscope shows that height marked WGS84. The two can differ by up to about 100 metres. In Türkiye the WGS84 value is typically some 20 to 40 metres higher.\n• Speed usually comes from the Doppler shift of the signals. It is often more precise than the position itself.\n• Heading is the direction in which you are travelling. When you stand still there is no such direction, so it may be missing or taken from the compass.';
 
   @override
   String get learnTipsTitle => 'Tips for a better fix';

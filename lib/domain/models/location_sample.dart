@@ -3,7 +3,13 @@ import '../enums/gnss_fix_type.dart';
 class LocationSample {
   final double latitude;
   final double longitude;
+
+  /// Height above the WGS84 ellipsoid, as delivered by the platform. This is
+  /// not height above sea level; see [altitudeMsl].
   final double? altitude;
+
+  /// Height above mean sea level. Null when the device does not provide it.
+  final double? altitudeMsl;
   final double? speed;
   final double? heading;
   final double? horizontalAccuracy;
@@ -15,6 +21,7 @@ class LocationSample {
     required this.latitude,
     required this.longitude,
     this.altitude,
+    this.altitudeMsl,
     this.speed,
     this.heading,
     this.horizontalAccuracy,
@@ -27,6 +34,7 @@ class LocationSample {
     double? latitude,
     double? longitude,
     double? altitude,
+    double? altitudeMsl,
     double? speed,
     double? heading,
     double? horizontalAccuracy,
@@ -38,6 +46,7 @@ class LocationSample {
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       altitude: altitude ?? this.altitude,
+      altitudeMsl: altitudeMsl ?? this.altitudeMsl,
       speed: speed ?? this.speed,
       heading: heading ?? this.heading,
       horizontalAccuracy: horizontalAccuracy ?? this.horizontalAccuracy,
@@ -47,22 +56,26 @@ class LocationSample {
     );
   }
 
+  /// Throws [FormatException] when the position itself is unusable; optional
+  /// fields that are missing or invalid become null.
   factory LocationSample.fromMap(Map<String, dynamic> map) {
+    final latitude = _finite(map['latitude']);
+    final longitude = _finite(map['longitude']);
+    if (latitude == null ||
+        longitude == null ||
+        latitude.abs() > 90 ||
+        longitude.abs() > 180) {
+      throw const FormatException('Invalid position');
+    }
     return LocationSample(
-      latitude: (map['latitude'] as num).toDouble(),
-      longitude: (map['longitude'] as num).toDouble(),
-      altitude: map['altitude'] != null
-          ? (map['altitude'] as num).toDouble()
-          : null,
-      speed: map['speed'] != null ? (map['speed'] as num).toDouble() : null,
-      heading:
-          map['heading'] != null ? (map['heading'] as num).toDouble() : null,
-      horizontalAccuracy: map['horizontalAccuracy'] != null
-          ? (map['horizontalAccuracy'] as num).toDouble()
-          : null,
-      verticalAccuracy: map['verticalAccuracy'] != null
-          ? (map['verticalAccuracy'] as num).toDouble()
-          : null,
+      latitude: latitude,
+      longitude: longitude,
+      altitude: _finite(map['altitude']),
+      altitudeMsl: _finite(map['altitudeMsl']),
+      speed: _nonNegative(map['speed']),
+      heading: _nonNegative(map['heading']),
+      horizontalAccuracy: _nonNegative(map['horizontalAccuracy']),
+      verticalAccuracy: _nonNegative(map['verticalAccuracy']),
       timestamp: map['timestamp'] != null
           ? DateTime.fromMillisecondsSinceEpoch(
               (map['timestamp'] as num).toInt(),
@@ -71,6 +84,17 @@ class LocationSample {
           : DateTime.now().toUtc(),
       source: _sourceFromString(map['source'] as String? ?? 'unknown'),
     );
+  }
+
+  static double? _finite(dynamic value) {
+    if (value is! num) return null;
+    final d = value.toDouble();
+    return d.isFinite ? d : null;
+  }
+
+  static double? _nonNegative(dynamic value) {
+    final d = _finite(value);
+    return d == null || d < 0 ? null : d;
   }
 
   static LocationSource _sourceFromString(String s) {

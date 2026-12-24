@@ -18,6 +18,8 @@ import 'package:naviscope/shared/open_link.dart';
 import 'package:naviscope/state/providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../state/fakes.dart';
+
 /// The smallest phone the app has to look right on.
 const smallPhone = Size(360, 640);
 
@@ -74,6 +76,10 @@ class AppHarness {
             .overrideWithValue((text) async => harness.sharedTexts.add(text)),
         wakelockProvider.overrideWithValue(({required enable}) async =>
             harness.wakelockCalls.add(enable)),
+        // Real file access never completes in widget tests.
+        sessionStoreProvider.overrideWithValue(MemoryStore({})),
+        recordingProvider.overrideWith(
+            (ref) => StubRecorder(ref, RecordingState.idle)),
         appVersionProvider.overrideWith((ref) => '1.0.0 (1)'),
         if (location != null)
           locationAccessServiceProvider.overrideWithValue(location),

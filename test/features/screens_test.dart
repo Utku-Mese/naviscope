@@ -3,14 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:naviscope/domain/enums/telemetry_issue.dart';
 import 'package:naviscope/domain/models/device_capabilities.dart';
+import 'package:naviscope/domain/models/location_sample.dart';
+import 'package:naviscope/domain/models/telemetry_frame.dart';
 import 'package:naviscope/features/permission/location_access.dart';
 import 'package:naviscope/features/satellites/widgets/constellation_filter.dart';
 import 'package:naviscope/features/satellites/widgets/satellite_list_item.dart';
+import 'package:naviscope/features/sessions/widgets/recording_button.dart';
 import 'package:naviscope/features/tools/compass/compass_screen.dart';
 import 'package:naviscope/shared/widgets/app_card.dart';
 import 'package:naviscope/state/providers.dart';
 
+import '../state/fakes.dart';
 import '../support/app_harness.dart';
 
 void main() {
@@ -18,6 +23,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   const pages = [
+    '/sessions',
     '/tools',
     '/tools/compass',
     '/tools/speedometer',
@@ -191,6 +197,131 @@ void main() {
       expect(find.text(app.l10n.actionRetry), findsOneWidget, reason: tab);
       expect(find.textContaining('GNSS_FAILURE_42'), findsNothing);
     }
+  });
+
+  group('telemetry from the device:', () {
+    late FakeRepository device;
+    setUp(() => device = FakeRepository());
+
+    Future<AppHarness> start(WidgetTester tester, {Size size = smallPhone}) =>
+        AppHarness.start(tester, size: size, overrides: [
+          telemetryRepositoryProvider.overrideWithValue(device),
+          deviceCapabilitiesProvider
+              .overrideWith((ref) => DeviceCapabilities.fromMap(const {
+                    'isAndroid': true,
+                    'gnssLevel': 'full',
+                    'hasGnssStatus': true,
+                    'hasFineLocationPermission': true,
+                  })),
+        ], location: FakeLocationAccess(
+          permission: LocationPermissionLevel.precise,
+        ));
+
+    LocationSample sample({double? msl}) => LocationSample(
+          latitude: 41,
+          longitude: 29,
+          altitude: 137,
+          altitudeMsl: msl,
+          timestamp: DateTime.now(),
+        );
+
+    testWidgets('each issue has its own message and action', (tester) async {
+      final app = await start(tester);
+      final l10n = app.l10n;
+      for (final (issue, title, action) in [
+        (
+          TelemetryIssue.permissionDenied,
+          l10n.permScreenTitle,
+          l10n.permGrantButton
+        ),
+        (
+          TelemetryIssue.locationServicesDisabled,
+          l10n.stateServicesOffTitle,
+          l10n.stateServicesOffAction
+        ),
+        (
+          TelemetryIssue.noProvider,
+          l10n.stateNoProviderTitle,
+          l10n.stateNoGnssAction
+        ),
+      ]) {
+        device.issueController.add(issue);
+        for (final tab in [l10n.navDashboard, l10n.navSatellites, l10n.navMap]) {
+          await app.tapTab(tab);
+          expect(find.text(title), findsOneWidget, reason: '$issue on $tab');
+          expect(find.text(action), findsOneWidget, reason: '$issue on $tab');
+        }
+        device.issueController.add(null);
+        await app.settle();
+        expect(find.text(title), findsNothing);
+      }
+    });
+
+    testWidgets('an issue replaces the last known values', (tester) async {
+      final app = await start(tester);
+      device.frames.add(
+          TelemetryFrame(location: sample(), receivedAt: DateTime.now()));
+      await app.settle();
+      expect(find.text('ALTITUDE'), findsOneWidget);
+      device.issueController.add(TelemetryIssue.locationServicesDisabled);
+      await app.settle();
+      expect(find.text('ALTITUDE'), findsNothing);
+      expect(find.text(app.l10n.stateServicesOffTitle), findsOneWidget);
+    });
+
+    testWidgets('says what the altitude is measured from', (tester) async {
+      final app = await start(tester);
+      device.frames.add(TelemetryFrame(
+          location: sample(msl: 100), receivedAt: DateTime.now()));
+      await app.settle();
+      expect(find.text('100.0'), findsOneWidget);
+      expect(find.text(app.l10n.dashAltitudeMslNote), findsOneWidget);
+      device.frames.add(
+          TelemetryFrame(location: sample(), receivedAt: DateTime.now()));
+      await app.settle();
+      expect(find.text('137.0'), findsOneWidget);
+      expect(find.text(app.l10n.dashAltitudeNote), findsOneWidget);
+      await app.tapTab(app.l10n.navMap);
+      expect(find.text('Alt 137.0 m WGS84'), findsOneWidget);
+    });
+
+    testWidgets('an old position is not presented as live', (tester) async {
+      final app = await start(tester);
+      device.frames.add(TelemetryFrame(
+        location: sample(),
+        receivedAt: DateTime.now(),
+        locationAge: const Duration(hours: 2),
+      ));
+      await app.settle();
+      expect(find.text(app.l10n.statusStale), findsOneWidget);
+      expect(find.text(app.l10n.liveLabel), findsNothing);
+    });
+  });
+
+  testWidgets('shows the dilution of precision', (tester) async {
+    final app = await AppHarness.start(tester, size: const Size(400, 1600));
+    await app.receiveFrames();
+    await app.tapTab(app.l10n.navSatellites);
+    for (final name in ['HDOP', 'VDOP', 'PDOP']) {
+      expect(find.text(name), findsOneWidget);
+    }
+  });
+
+  testWidgets('turning the setting off does not end a recording\'s wake lock',
+      (tester) async {
+    final app = await AppHarness.start(tester, size: const Size(400, 1600));
+    await tester.tap(find.byType(RecordingButton));
+    await app.settle();
+    await app.open('/settings');
+    await tester.tap(find.byType(Switch));
+    await app.settle();
+    await tester.tap(find.byType(Switch));
+    await app.settle();
+    expect(app.wakelockCalls, isNot(contains(false)));
+    await app.systemBack();
+    await tester.tap(find.byType(RecordingButton));
+    await app.settle();
+    expect(app.wakelockCalls.last, isFalse);
   });
 
   group('back', () {
