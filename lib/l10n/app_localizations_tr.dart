@@ -588,4 +588,183 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get learnDisclaimer =>
       'Yalnızca eğitim özeti. Hayat güvenliği için navigasyon kararlarında Naviscope kullanmayın.';
+
+  @override
+  String get sessionsTitle => 'Kayıtlı oturumlar';
+
+  @override
+  String get sessionEmptyTitle => 'Henüz oturum yok';
+
+  @override
+  String get sessionEmptyBody =>
+      'Rotanızı hız, irtifa ve sinyal verileriyle birlikte saklamak için bir oturum kaydedin. Kayıtlar bu cihazda tutulur.';
+
+  @override
+  String get sessionLoadFailed => 'Oturum yüklenemedi.';
+
+  @override
+  String get sessionListLoadFailed => 'Oturumlar yüklenemedi.';
+
+  @override
+  String get sessionRetry => 'Tekrar dene';
+
+  @override
+  String get sessionInterrupted => 'Yarıda kesildi';
+
+  @override
+  String get sessionActions => 'Diğer işlemler';
+
+  @override
+  String get sessionRename => 'Yeniden adlandır';
+
+  @override
+  String get sessionRenameTitle => 'Oturumu yeniden adlandır';
+
+  @override
+  String get sessionNameLabel => 'Oturum adı';
+
+  @override
+  String get sessionNameHelper => 'Tarihi kullanmak için boş bırakın';
+
+  @override
+  String get sessionSave => 'Kaydet';
+
+  @override
+  String get sessionCancel => 'İptal';
+
+  @override
+  String get sessionDelete => 'Sil';
+
+  @override
+  String get sessionDeleteTitle => 'Bu oturum silinsin mi?';
+
+  @override
+  String get sessionActionFailed => 'Değişiklik kaydedilemedi.';
+
+  @override
+  String get sessionExport => 'Dışa aktar';
+
+  @override
+  String get sessionExportGpx => 'GPX olarak dışa aktar';
+
+  @override
+  String get sessionExportCsv => 'CSV olarak dışa aktar';
+
+  @override
+  String get sessionExportFailed => 'Oturum dışa aktarılamadı.';
+
+  @override
+  String get sessionDistance => 'Mesafe';
+
+  @override
+  String get sessionDuration => 'Süre';
+
+  @override
+  String get sessionPoints => 'Nokta';
+
+  @override
+  String get sessionAvgSpeed => 'Ort. hız';
+
+  @override
+  String get sessionMaxSpeed => 'En yüksek hız';
+
+  @override
+  String get sessionMinAltitude => 'En düşük irtifa';
+
+  @override
+  String get sessionMaxAltitude => 'En yüksek irtifa';
+
+  @override
+  String get sessionAvgAccuracy => 'Ort. doğruluk';
+
+  @override
+  String get sessionBestAccuracy => 'En iyi doğruluk';
+
+  @override
+  String get sessionAvgCn0 => 'Ort. CN0';
+
+  @override
+  String get sessionAvgSatellites => 'Ort. kullanılan uydu';
+
+  @override
+  String get sessionAltitudeMsl => 'İrtifa, ortalama deniz seviyesine göredir.';
+
+  @override
+  String get sessionAltitudeEllipsoid =>
+      'İrtifa, deniz seviyesine değil WGS84 elipsoidine göredir.';
+
+  @override
+  String get sessionChartSpeed => 'Hız (km/sa)';
+
+  @override
+  String get sessionChartAltitude => 'İrtifa (m)';
+
+  @override
+  String get sessionChartAccuracy => 'Yatay doğruluk (m)';
+
+  @override
+  String get sessionChartNoData => 'Grafik için yeterli veri yok';
+
+  @override
+  String get sessionMapExpand => 'Haritayı tam ekran aç';
+
+  @override
+  String get sessionUnitKm => 'km';
+
+  @override
+  String get sessionUnitDbHz => 'dB-Hz';
+
+  @override
+  String get recordStart => 'Kaydı başlat';
+
+  @override
+  String get recordStop => 'Kaydı durdur';
+
+  @override
+  String get recordInProgress => 'Kayıt sürüyor';
+
+  @override
+  String get recordWaitingForPosition => 'Geçerli konum bekleniyor';
+
+  @override
+  String get recordForegroundNote => 'Uygulama arka plandayken kayıt duraklar.';
+
+  @override
+  String get recordStarted =>
+      'Kayıt başladı. Uygulama arka plandayken duraklar.';
+
+  @override
+  String get recordSaved => 'Oturum kaydedildi';
+
+  @override
+  String get recordNothingRecorded =>
+      'Geçerli konum alınamadığı için oturum kaydedilmedi.';
+
+  @override
+  String get recordStartFailed =>
+      'Kayıt başlatılamadı. Boş depolama alanını kontrol edin.';
+
+  @override
+  String get recordWriteFailed =>
+      'Depolama alanına yazılamadığı için kayıt durdu.';
+
+  @override
+  String sessionDeleteBody(String name) {
+    return '“$name” bu cihazdan kalıcı olarak silinecek.';
+  }
+
+  @override
+  String sessionPointCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nokta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recordElapsedSemantics(String elapsed) {
+    return 'Kaydı durdur, geçen süre $elapsed';
+  }
 }

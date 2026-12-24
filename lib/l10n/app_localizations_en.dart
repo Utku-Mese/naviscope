@@ -588,4 +588,185 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get learnDisclaimer =>
       'Educational summary only. Do not use Naviscope for safety-of-life navigation decisions.';
+
+  @override
+  String get sessionsTitle => 'Recorded sessions';
+
+  @override
+  String get sessionEmptyTitle => 'No sessions yet';
+
+  @override
+  String get sessionEmptyBody =>
+      'Record a session to keep your track together with speed, altitude and signal data. Recordings are stored on this device.';
+
+  @override
+  String get sessionLoadFailed => 'The session could not be loaded.';
+
+  @override
+  String get sessionListLoadFailed => 'The sessions could not be loaded.';
+
+  @override
+  String get sessionRetry => 'Try again';
+
+  @override
+  String get sessionInterrupted => 'Interrupted';
+
+  @override
+  String get sessionActions => 'More actions';
+
+  @override
+  String get sessionRename => 'Rename';
+
+  @override
+  String get sessionRenameTitle => 'Rename session';
+
+  @override
+  String get sessionNameLabel => 'Session name';
+
+  @override
+  String get sessionNameHelper => 'Leave empty to use the date';
+
+  @override
+  String get sessionSave => 'Save';
+
+  @override
+  String get sessionCancel => 'Cancel';
+
+  @override
+  String get sessionDelete => 'Delete';
+
+  @override
+  String get sessionDeleteTitle => 'Delete this session?';
+
+  @override
+  String get sessionActionFailed => 'The change could not be saved.';
+
+  @override
+  String get sessionExport => 'Export';
+
+  @override
+  String get sessionExportGpx => 'Export as GPX';
+
+  @override
+  String get sessionExportCsv => 'Export as CSV';
+
+  @override
+  String get sessionExportFailed => 'The session could not be exported.';
+
+  @override
+  String get sessionDistance => 'Distance';
+
+  @override
+  String get sessionDuration => 'Duration';
+
+  @override
+  String get sessionPoints => 'Points';
+
+  @override
+  String get sessionAvgSpeed => 'Avg. speed';
+
+  @override
+  String get sessionMaxSpeed => 'Max. speed';
+
+  @override
+  String get sessionMinAltitude => 'Min. altitude';
+
+  @override
+  String get sessionMaxAltitude => 'Max. altitude';
+
+  @override
+  String get sessionAvgAccuracy => 'Avg. accuracy';
+
+  @override
+  String get sessionBestAccuracy => 'Best accuracy';
+
+  @override
+  String get sessionAvgCn0 => 'Avg. CN0';
+
+  @override
+  String get sessionAvgSatellites => 'Avg. satellites used';
+
+  @override
+  String get sessionAltitudeMsl => 'Altitude is measured from mean sea level.';
+
+  @override
+  String get sessionAltitudeEllipsoid =>
+      'Altitude is measured from the WGS84 ellipsoid, not from sea level.';
+
+  @override
+  String get sessionChartSpeed => 'Speed (km/h)';
+
+  @override
+  String get sessionChartAltitude => 'Altitude (m)';
+
+  @override
+  String get sessionChartAccuracy => 'Horizontal accuracy (m)';
+
+  @override
+  String get sessionChartNoData => 'Not enough data for a chart';
+
+  @override
+  String get sessionMapExpand => 'Open full map';
+
+  @override
+  String get sessionUnitKm => 'km';
+
+  @override
+  String get sessionUnitDbHz => 'dB-Hz';
+
+  @override
+  String get recordStart => 'Start recording';
+
+  @override
+  String get recordStop => 'Stop recording';
+
+  @override
+  String get recordInProgress => 'Recording';
+
+  @override
+  String get recordWaitingForPosition => 'Waiting for a valid position';
+
+  @override
+  String get recordForegroundNote =>
+      'Recording pauses while the app is in the background.';
+
+  @override
+  String get recordStarted =>
+      'Recording started. It pauses while the app is in the background.';
+
+  @override
+  String get recordSaved => 'Session saved';
+
+  @override
+  String get recordNothingRecorded =>
+      'No valid position was received, so nothing was saved.';
+
+  @override
+  String get recordStartFailed =>
+      'Recording could not start. Check the free storage space.';
+
+  @override
+  String get recordWriteFailed =>
+      'Recording stopped because the storage could not be written.';
+
+  @override
+  String sessionDeleteBody(String name) {
+    return '“$name” will be permanently removed from this device.';
+  }
+
+  @override
+  String sessionPointCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recordElapsedSemantics(String elapsed) {
+    return 'Stop recording, $elapsed elapsed';
+  }
 }

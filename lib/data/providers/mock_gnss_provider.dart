@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import '../../domain/enums/gnss_capability_level.dart';
 import '../../domain/enums/gnss_constellation.dart';
 import '../../domain/enums/gnss_fix_type.dart';
+import '../../domain/enums/telemetry_issue.dart';
 import '../../domain/models/device_capabilities.dart';
 import '../../domain/models/gnss_snapshot.dart';
 import '../../domain/models/location_sample.dart';
@@ -16,7 +17,7 @@ class MockGnssProvider implements TelemetryRepository {
   Timer? _timer;
   final _random = math.Random(42);
 
-  // Simulated walk — slow drift so the position changes visibly
+  // Simulated walk along a slowly turning path
   double _lat = 48.8584;
   double _lon = 2.2945;
   double _alt = 35.0;
@@ -47,6 +48,9 @@ class MockGnssProvider implements TelemetryRepository {
   Stream<TelemetryFrame> get telemetryStream => _controller.stream;
 
   @override
+  Stream<TelemetryIssue?> get issues => const Stream.empty();
+
+  @override
   Future<DeviceCapabilities> getCapabilities() async {
     return const DeviceCapabilities(
       isAndroid: true,
@@ -62,6 +66,9 @@ class MockGnssProvider implements TelemetryRepository {
       deviceModel: 'Mock Pixel 8 Pro',
     );
   }
+
+  @override
+  Future<bool> hasPermission() async => true;
 
   @override
   Future<bool> requestPermission() async => true;
@@ -82,17 +89,20 @@ class MockGnssProvider implements TelemetryRepository {
   }
 
   void _emitFrame() {
-    // Drift position slowly
-    _lat += (_random.nextDouble() - 0.5) * 0.00002;
-    _lon += (_random.nextDouble() - 0.5) * 0.00002;
+    _heading = (_heading + _random.nextDouble() * 12 - 5) % 360;
+    _speed = (_speed + _random.nextDouble() * 0.2 - 0.1).clamp(0.8, 2.2);
     _alt += (_random.nextDouble() - 0.5) * 0.3;
-    _heading = (_heading + _random.nextDouble() * 2 - 1) % 360;
-    _speed = (_speed + _random.nextDouble() * 0.1 - 0.05).clamp(0.5, 5.0);
+    final course = _heading * math.pi / 180;
+    _lat += _speed * math.cos(course) / 111320;
+    _lon += _speed *
+        math.sin(course) /
+        (111320 * math.cos(_lat * math.pi / 180));
 
     final location = LocationSample(
       latitude: _lat,
       longitude: _lon,
-      altitude: _alt,
+      altitude: _alt + 44.6,
+      altitudeMsl: _alt,
       speed: _speed,
       heading: _heading,
       horizontalAccuracy: 2.5 + _random.nextDouble() * 0.5,
@@ -133,11 +143,11 @@ class MockGnssProvider implements TelemetryRepository {
         cn0DbHz: cn0,
         azimuthDegrees: az,
         elevationDegrees: el,
-        carrierFrequencyHz: constellation == GnssConstellation.gps
-            ? 1575420000.0
-            : constellation == GnssConstellation.galileo
-                ? 1575420000.0
-                : null,
+        carrierFrequencyHz: switch (constellation) {
+          GnssConstellation.glonass => 1602000000.0 + (svid % 7) * 562500.0,
+          GnssConstellation.beidou => 1561098000.0,
+          _ => 1575420000.0,
+        },
         usedInFix: usedInFix,
         hasAlmanac: true,
         hasEphemeris: usedInFix,

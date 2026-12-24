@@ -1195,6 +1195,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Educational summary only. Do not use Naviscope for safety-of-life navigation decisions.'**
   String get learnDisclaimer;
+
+  /// No description provided for @sessionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded sessions'**
+  String get sessionsTitle;
+
+  /// No description provided for @sessionEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions yet'**
+  String get sessionEmptyTitle;
+
+  /// No description provided for @sessionEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a session to keep your track together with speed, altitude and signal data. Recordings are stored on this device.'**
+  String get sessionEmptyBody;
+
+  /// No description provided for @sessionLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The session could not be loaded.'**
+  String get sessionLoadFailed;
+
+  /// No description provided for @sessionListLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The sessions could not be loaded.'**
+  String get sessionListLoadFailed;
+
+  /// No description provided for @sessionRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get sessionRetry;
+
+  /// No description provided for @sessionInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted'**
+  String get sessionInterrupted;
+
+  /// No description provided for @sessionActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get sessionActions;
+
+  /// No description provided for @sessionRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get sessionRename;
+
+  /// No description provided for @sessionRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename session'**
+  String get sessionRenameTitle;
+
+  /// No description provided for @sessionNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Session name'**
+  String get sessionNameLabel;
+
+  /// No description provided for @sessionNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the date'**
+  String get sessionNameHelper;
+
+  /// No description provided for @sessionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get sessionSave;
+
+  /// No description provided for @sessionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get sessionCancel;
+
+  /// No description provided for @sessionDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get sessionDelete;
+
+  /// No description provided for @sessionDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this session?'**
+  String get sessionDeleteTitle;
+
+  /// No description provided for @sessionActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The change could not be saved.'**
+  String get sessionActionFailed;
+
+  /// No description provided for @sessionExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get sessionExport;
+
+  /// No description provided for @sessionExportGpx.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as GPX'**
+  String get sessionExportGpx;
+
+  /// No description provided for @sessionExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as CSV'**
+  String get sessionExportCsv;
+
+  /// No description provided for @sessionExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The session could not be exported.'**
+  String get sessionExportFailed;
+
+  /// No description provided for @sessionDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get sessionDistance;
+
+  /// No description provided for @sessionDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get sessionDuration;
+
+  /// No description provided for @sessionPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get sessionPoints;
+
+  /// No description provided for @sessionAvgSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. speed'**
+  String get sessionAvgSpeed;
+
+  /// No description provided for @sessionMaxSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Max. speed'**
+  String get sessionMaxSpeed;
+
+  /// No description provided for @sessionMinAltitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Min. altitude'**
+  String get sessionMinAltitude;
+
+  /// No description provided for @sessionMaxAltitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Max. altitude'**
+  String get sessionMaxAltitude;
+
+  /// No description provided for @sessionAvgAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. accuracy'**
+  String get sessionAvgAccuracy;
+
+  /// No description provided for @sessionBestAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Best accuracy'**
+  String get sessionBestAccuracy;
+
+  /// No description provided for @sessionAvgCn0.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. CN0'**
+  String get sessionAvgCn0;
+
+  /// No description provided for @sessionAvgSatellites.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. satellites used'**
+  String get sessionAvgSatellites;
+
+  /// No description provided for @sessionAltitudeMsl.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude is measured from mean sea level.'**
+  String get sessionAltitudeMsl;
+
+  /// No description provided for @sessionAltitudeEllipsoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude is measured from the WGS84 ellipsoid, not from sea level.'**
+  String get sessionAltitudeEllipsoid;
+
+  /// No description provided for @sessionChartSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed (km/h)'**
+  String get sessionChartSpeed;
+
+  /// No description provided for @sessionChartAltitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude (m)'**
+  String get sessionChartAltitude;
+
+  /// No description provided for @sessionChartAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal accuracy (m)'**
+  String get sessionChartAccuracy;
+
+  /// No description provided for @sessionChartNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough data for a chart'**
+  String get sessionChartNoData;
+
+  /// No description provided for @sessionMapExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Open full map'**
+  String get sessionMapExpand;
+
+  /// No description provided for @sessionUnitKm.
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get sessionUnitKm;
+
+  /// No description provided for @sessionUnitDbHz.
+  ///
+  /// In en, this message translates to:
+  /// **'dB-Hz'**
+  String get sessionUnitDbHz;
+
+  /// No description provided for @recordStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording'**
+  String get recordStart;
+
+  /// No description provided for @recordStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get recordStop;
+
+  /// No description provided for @recordInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get recordInProgress;
+
+  /// No description provided for @recordWaitingForPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a valid position'**
+  String get recordWaitingForPosition;
+
+  /// No description provided for @recordForegroundNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording pauses while the app is in the background.'**
+  String get recordForegroundNote;
+
+  /// No description provided for @recordStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording started. It pauses while the app is in the background.'**
+  String get recordStarted;
+
+  /// No description provided for @recordSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Session saved'**
+  String get recordSaved;
+
+  /// No description provided for @recordNothingRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No valid position was received, so nothing was saved.'**
+  String get recordNothingRecorded;
+
+  /// No description provided for @recordStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording could not start. Check the free storage space.'**
+  String get recordStartFailed;
+
+  /// No description provided for @recordWriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording stopped because the storage could not be written.'**
+  String get recordWriteFailed;
+
+  /// No description provided for @sessionDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be permanently removed from this device.'**
+  String sessionDeleteBody(String name);
+
+  /// No description provided for @sessionPointCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 point} other{{count} points}}'**
+  String sessionPointCount(int count);
+
+  /// No description provided for @recordElapsedSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording, {elapsed} elapsed'**
+  String recordElapsedSemantics(String elapsed);
 }
 
 class _AppLocalizationsDelegate
