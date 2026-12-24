@@ -32,18 +32,19 @@ class SignalBarsPanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(l10n.signalStrength, style: AppTypography.fieldLabel),
-              const Spacer(),
-              Text(l10n.scaleZero, style: AppTypography.caption),
-              const SizedBox(width: 4),
-              Text(l10n.scaleDash, style: AppTypography.caption),
-              const SizedBox(width: 4),
-              Text(l10n.scaleFiftyDbHz, style: AppTypography.caption),
+              Expanded(
+                child: Text(
+                  l10n.signalStrength,
+                  style: AppTypography.fieldLabel,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(l10n.scaleZeroToFifty, style: AppTypography.caption),
             ],
           ),
           const SizedBox(height: 8),
           ...byConstellation.entries.map((entry) {
-            final sats = entry.value
+            final sats = [...entry.value]
               ..sort((a, b) => b.cn0DbHz.compareTo(a.cn0DbHz));
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -51,7 +52,7 @@ class SignalBarsPanel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   SizedBox(
-                    width: 36,
+                    width: MediaQuery.textScalerOf(context).scale(38),
                     child: Text(
                       entry.key.shortName,
                       style: AppTypography.monoSmall.copyWith(

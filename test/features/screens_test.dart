@@ -1,0 +1,437 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:naviscope/domain/models/device_capabilities.dart';
+import 'package:naviscope/features/permission/location_access.dart';
+import 'package:naviscope/features/satellites/widgets/constellation_filter.dart';
+import 'package:naviscope/features/satellites/widgets/satellite_list_item.dart';
+import 'package:naviscope/features/tools/compass/compass_screen.dart';
+import 'package:naviscope/shared/widgets/app_card.dart';
+import 'package:naviscope/state/providers.dart';
+
+import '../support/app_harness.dart';
+
+void main() {
+  // Before the first test: a font arriving during one counts as an animation.
+  setUpAll(loadAppFonts);
+
+  const pages = [
+    '/tools',
+    '/tools/compass',
+    '/tools/speedometer',
+    '/tools/coordinates',
+    '/learn',
+    '/device',
+    '/settings',
+    '/about',
+  ];
+
+  // Any overflow or build error fails these tests.
+  for (final language in ['en', 'tr']) {
+    for (final (name, size) in [
+      ('small phone', smallPhone),
+      ('landscape', const Size(640, 360)),
+    ]) {
+      group('$language, $name, large text:', () {
+        testWidgets('tabs', (tester) async {
+          final app =
+              await AppHarness.start(tester, language: language, size: size);
+          await app.receiveFrames(6);
+          await app.scrollThrough();
+          final l10n = app.l10n;
+          for (final tab in [
+            l10n.navSatellites,
+            l10n.navSky,
+            l10n.navMap,
+            l10n.navMore,
+          ]) {
+            await app.tapTab(tab);
+            await app.receiveFrames();
+            if (tab != l10n.navMap) await app.scrollThrough();
+          }
+          expect(tester.takeException(), isNull);
+        });
+
+        testWidgets('pages', (tester) async {
+          final app =
+              await AppHarness.start(tester, language: language, size: size);
+          await app.receiveFrames(2);
+          for (final page in pages) {
+            await app.open(page);
+            await app.receiveFrames(2);
+            await app.scrollThrough();
+            expect(tester.takeException(), isNull, reason: page);
+            await app.systemBack();
+          }
+        });
+
+        testWidgets('onboarding', (tester) async {
+          final app = await AppHarness.start(tester,
+              language: language, size: size, onboardingDone: false);
+          expect(find.byType(NavigationBar), findsNothing);
+          for (var i = 0; i < 6; i++) {
+            if (find.byType(NavigationBar).evaluate().isNotEmpty) break;
+            await tester.tap(find.byType(FilledButton).last);
+            await app.settle();
+          }
+          expect(find.byType(NavigationBar), findsOneWidget);
+        });
+
+        testWidgets('permission and location services', (tester) async {
+          final access = FakeLocationAccess();
+          final app = await AppHarness.start(tester,
+              language: language, size: size, location: access);
+          expect(find.text(app.l10n.permScreenTitle), findsOneWidget);
+          await app.scrollThrough();
+
+          access.permission = LocationPermissionLevel.precise;
+          access.setServicesEnabled(false);
+          await app.settle();
+          expect(find.text(app.l10n.stateServicesOffTitle), findsOneWidget);
+          await app.scrollThrough();
+        });
+      });
+    }
+  }
+
+  group('location access', () {
+    testWidgets('granting permission opens the dashboard', (tester) async {
+      final access = FakeLocationAccess();
+      final app = await AppHarness.start(tester, location: access);
+      await tester.ensureVisible(find.text(app.l10n.permGrantButton));
+      await tester.pump();
+      await tester.tap(find.text(app.l10n.permGrantButton));
+      await app.settle();
+      await app.receiveFrames(2);
+      expect(access.calls, ['request']);
+      expect(find.text(app.l10n.permScreenTitle), findsNothing);
+      expect(find.text('ALTITUDE'), findsWidgets);
+    });
+
+    testWidgets('permanently denied leads to the app settings', (tester) async {
+      final access = FakeLocationAccess(answer: LocationPermissionLevel.blocked);
+      final app = await AppHarness.start(tester, location: access);
+      await tester.ensureVisible(find.text(app.l10n.permGrantButton));
+      await tester.pump();
+      await tester.tap(find.text(app.l10n.permGrantButton));
+      await app.settle();
+      expect(find.text(app.l10n.permBlockedTitle), findsOneWidget);
+      await tester.ensureVisible(find.text(app.l10n.actionOpenSettings));
+      await tester.pump();
+      await tester.tap(find.text(app.l10n.actionOpenSettings));
+      expect(access.calls, ['request', 'appSettings']);
+    });
+
+    testWidgets('continues by itself when Location is switched on',
+        (tester) async {
+      final access = FakeLocationAccess(
+        permission: LocationPermissionLevel.precise,
+        servicesEnabled: false,
+      );
+      final app = await AppHarness.start(tester, location: access);
+      expect(find.text(app.l10n.stateServicesOffTitle), findsOneWidget);
+      access.setServicesEnabled(true);
+      await app.settle();
+      await app.receiveFrames(2);
+      expect(find.text(app.l10n.stateServicesOffTitle), findsNothing);
+    });
+
+    testWidgets('approximate location explains the missing satellites',
+        (tester) async {
+      final access =
+          FakeLocationAccess(permission: LocationPermissionLevel.approximate);
+      final app = await AppHarness.start(tester, location: access, overrides: [
+        telemetryStreamProvider.overrideWith((ref) => const Stream.empty()),
+      ]);
+      await app.tapTab(app.l10n.navSatellites);
+      expect(find.text(app.l10n.statePreciseTitle), findsOneWidget);
+    });
+
+    testWidgets('pages that need no location work without it', (tester) async {
+      final app =
+          await AppHarness.start(tester, location: FakeLocationAccess());
+      await app.tapTab(app.l10n.navMore);
+      await app.open('/learn');
+      expect(find.text(app.l10n.learnHowTitle), findsOneWidget);
+      await app.systemBack();
+      await app.open('/tools/coordinates');
+      await tester.tap(find.text(app.l10n.coordinatesSourceManual));
+      await app.settle();
+      expect(find.byType(TextField), findsNWidgets(2));
+    });
+  });
+
+  testWidgets('no satellite receiver is said plainly', (tester) async {
+    final app = await AppHarness.start(tester, overrides: [
+      deviceCapabilitiesProvider
+          .overrideWith((ref) => DeviceCapabilities.fromMap(const {
+                'isAndroid': true,
+                // What Android really reports on a Wi-Fi-only tablet.
+                'gnssLevel': 'unavailable',
+                'hasGnssStatus': true,
+              })),
+    ]);
+    await app.tapTab(app.l10n.navSatellites);
+    expect(find.text(app.l10n.stateNoGnssTitle), findsOneWidget);
+  });
+
+  testWidgets('errors are shown without technical details', (tester) async {
+    final app = await AppHarness.start(tester, overrides: [
+      telemetryStreamProvider.overrideWith(
+          (ref) => Stream.error(PlatformException(code: 'GNSS_FAILURE_42'))),
+    ]);
+    for (final tab in [
+      app.l10n.navDashboard,
+      app.l10n.navSatellites,
+      app.l10n.navMap,
+    ]) {
+      await app.tapTab(tab);
+      expect(find.text(app.l10n.actionRetry), findsOneWidget, reason: tab);
+      expect(find.textContaining('GNSS_FAILURE_42'), findsNothing);
+    }
+  });
+
+  group('back', () {
+    testWidgets('returns to the hub from a page, then to the first tab',
+        (tester) async {
+      final app = await AppHarness.start(tester);
+      await app.tapTab(app.l10n.navMore);
+      await tester.tap(find.widgetWithText(
+          NavigationCard, app.l10n.moreLearnTitle));
+      await app.settle();
+      expect(find.byType(NavigationBar), findsNothing);
+      await app.systemBack();
+      NavigationBar bar() => tester.widget(find.byType(NavigationBar));
+      expect(bar().selectedIndex, 4);
+      await app.systemBack();
+      expect(bar().selectedIndex, 0);
+    });
+  });
+
+  group('map', () {
+    testWidgets('keeps working when tiles cannot be loaded', (tester) async {
+      // Every request in a widget test is answered with status 400.
+      final app = await AppHarness.start(tester);
+      await app.receiveFrames(2);
+      await app.tapTab(app.l10n.navMap);
+      await app.receiveFrames(2);
+      expect(find.text(app.l10n.mapOfflineMessage), findsOneWidget);
+      expect(find.byTooltip(app.l10n.actionRetry), findsOneWidget);
+      expect(find.byTooltip(app.l10n.mapFollowing), findsOneWidget);
+    });
+
+    testWidgets('credits OpenStreetMap', (tester) async {
+      final app = await AppHarness.start(tester);
+      await app.receiveFrames(2);
+      await app.tapTab(app.l10n.navMap);
+      await tester.tap(find.text('© OpenStreetMap contributors'));
+      expect(app.openedLinks.single.toString(),
+          'https://www.openstreetmap.org/copyright');
+    });
+
+    testWidgets('stops following when dragged and resumes on request',
+        (tester) async {
+      final app = await AppHarness.start(tester);
+      await app.receiveFrames(2);
+      await app.tapTab(app.l10n.navMap);
+      await app.receiveFrames();
+      await tester.dragFrom(const Offset(120, 380), const Offset(80, 40));
+      await app.settle();
+      expect(find.byTooltip(app.l10n.mapRecentre), findsOneWidget);
+      await tester.tap(find.byTooltip(app.l10n.mapRecentre));
+      await app.settle();
+      expect(find.byTooltip(app.l10n.mapFollowing), findsOneWidget);
+    });
+  });
+
+  group('compass', () {
+    testWidgets('shows heading and direction', (tester) async {
+      final app = await AppHarness.start(tester, language: 'tr');
+      await app.open('/tools/compass');
+      expect(find.text('312°'), findsOneWidget);
+      expect(find.text('Kuzeybatı'), findsOneWidget);
+    });
+
+    testWidgets('explains a missing sensor and can try again', (tester) async {
+      final app = await AppHarness.start(tester,
+          compass: StreamController<double?>.broadcast().stream);
+      await app.open('/tools/compass');
+      expect(find.text(app.l10n.compassUnavailableTitle), findsNothing);
+      await tester.pump(CompassScreen.sensorTimeout);
+      await app.settle();
+      expect(find.text(app.l10n.compassUnavailableTitle), findsOneWidget);
+      await tester.tap(find.text(app.l10n.actionRetry));
+      await app.settle();
+      expect(find.text(app.l10n.compassUnavailableTitle), findsNothing);
+      await tester.pump(CompassScreen.sensorTimeout);
+    });
+  });
+
+  group('coordinates', () {
+    Future<AppHarness> openManual(WidgetTester tester) async {
+      final app = await AppHarness.start(tester,
+          language: 'tr', size: const Size(400, 1400));
+      await app.open('/tools/coordinates');
+      await tester.tap(find.text(app.l10n.coordinatesSourceManual));
+      await app.settle();
+      return app;
+    }
+
+    testWidgets('converts typed values, decimal comma included',
+        (tester) async {
+      final app = await openManual(tester);
+      await tester.enterText(find.byType(TextField).first, '48,8583');
+      await tester.enterText(find.byType(TextField).last, '2,2945');
+      await tester.pump();
+      expect(find.text('31U 448251mE 5411943mN'), findsOneWidget);
+      expect(find.text('31U DQ 48251 11943'), findsOneWidget);
+
+      await tester.tap(find.text(app.l10n.coordinatesShareAll));
+      await tester.pump();
+      expect(app.sharedTexts.single, contains('MGRS: 31U DQ 48251 11943'));
+      expect(app.sharedTexts.single.split('\n'), hasLength(4));
+    });
+
+    testWidgets('rejects impossible values', (tester) async {
+      final app = await openManual(tester);
+      await tester.enterText(find.byType(TextField).first, '91');
+      await tester.enterText(find.byType(TextField).last, '10');
+      await tester.pump();
+      expect(find.text(app.l10n.coordinatesLatitudeError), findsOneWidget);
+      expect(find.text(app.l10n.coordinatesShareAll), findsNothing);
+    });
+
+    testWidgets('says when UTM and MGRS do not cover a position',
+        (tester) async {
+      final app = await openManual(tester);
+      await tester.enterText(find.byType(TextField).first, '89');
+      await tester.enterText(find.byType(TextField).last, '10');
+      await tester.pump();
+      expect(find.text(app.l10n.coordinatesOutOfRange), findsNWidgets(2));
+    });
+
+    testWidgets('copies one format', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      });
+      final app = await openManual(tester);
+      await tester.enterText(find.byType(TextField).first, '-33.8568');
+      await tester.enterText(find.byType(TextField).last, '151.2153');
+      await tester.pump();
+      await tester.tap(find.byTooltip(app.l10n.actionCopy).first);
+      await tester.pump();
+      expect(copied, '-33.856800, 151.215300');
+    });
+  });
+
+  group('settings', () {
+    testWidgets('units apply to every live screen', (tester) async {
+      final app = await AppHarness.start(tester, size: const Size(400, 2400));
+      await app.receiveFrames(2);
+      await app.open('/settings');
+      await tester.tap(find.text(app.l10n.unitsImperial));
+      await app.settle();
+      await app.systemBack();
+      expect(find.textContaining('km/h'), findsNothing);
+      expect(find.textContaining('mph'), findsWidgets);
+      await app.tapTab(app.l10n.navMap);
+      expect(find.textContaining('mph'), findsWidgets);
+      expect(find.textContaining('km/h'), findsNothing);
+      await app.open('/tools/speedometer');
+      await app.receiveFrames();
+      expect(find.text('mph'), findsWidgets);
+    });
+
+    testWidgets('language changes at once', (tester) async {
+      final app = await AppHarness.start(tester, size: const Size(400, 1600));
+      await app.open('/settings');
+      await tester.tap(find.text('Türkçe'));
+      await app.settle();
+      expect(find.text(l10nFor('tr').moreSettingsTitle), findsOneWidget);
+    });
+
+    testWidgets('keeps the screen on only while enabled', (tester) async {
+      final app = await AppHarness.start(tester, size: const Size(400, 1600));
+      expect(app.wakelockCalls, isEmpty);
+      await app.open('/settings');
+      await tester.tap(find.byType(Switch));
+      await app.settle();
+      await tester.tap(find.byType(Switch));
+      await app.settle();
+      expect(app.wakelockCalls, [true, false]);
+    });
+  });
+
+  testWidgets('speedometer reset starts over', (tester) async {
+    final app = await AppHarness.start(tester);
+    await app.open('/tools/speedometer');
+    await app.receiveFrames(3);
+    expect(find.text('—'), findsNothing);
+    await tester.tap(find.byTooltip(app.l10n.actionReset));
+    await tester.pump();
+    expect(find.text('—'), findsNWidgets(2));
+  });
+
+  testWidgets('about links to the privacy policy and the licences',
+      (tester) async {
+    final app = await AppHarness.start(tester, size: const Size(400, 1600));
+    await app.open('/about');
+    await tester.tap(find.text(app.l10n.aboutPrivacyPolicy));
+    expect(app.openedLinks.single.toString(),
+        'https://naviscope.utkumese.com/privacy');
+    await tester.tap(find.text(app.l10n.aboutLicences));
+    await app.settle();
+    expect(find.byType(LicensePage), findsOneWidget);
+  });
+
+  testWidgets('touch targets are large enough and labelled', (tester) async {
+    final handle = tester.ensureSemantics();
+    final app = await AppHarness.start(tester);
+    Future<void> check(String where) async {
+      await app.receiveFrames();
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline),
+          reason: where);
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline),
+          reason: where);
+    }
+
+    await check('dashboard');
+    for (final tab in [
+      app.l10n.navSatellites,
+      app.l10n.navSky,
+      app.l10n.navMap,
+      app.l10n.navMore,
+    ]) {
+      await app.tapTab(tab);
+      await check(tab);
+    }
+    for (final page in pages) {
+      await app.open(page);
+      await check(page);
+      await app.systemBack();
+    }
+    handle.dispose();
+  });
+
+  testWidgets('a satellite system can be chosen and unchosen', (tester) async {
+    final app = await AppHarness.start(tester, size: const Size(400, 3000));
+    await app.receiveFrames();
+    await app.tapTab(app.l10n.navSatellites);
+    final all = find.byType(SatelliteListItem).evaluate().length;
+    final chip = find.descendant(
+        of: find.byType(ConstellationFilter), matching: find.text('GLO'));
+    await tester.tap(chip);
+    await app.settle();
+    expect(find.byType(SatelliteListItem), findsNWidgets(3));
+    await tester.tap(chip);
+    await app.settle();
+    expect(find.byType(SatelliteListItem), findsNWidgets(all));
+  });
+}

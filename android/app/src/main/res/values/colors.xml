@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#0A0F1A</color>
+    <!-- Same as AppColors.background, so the launch has no white flash. -->
+    <color name="app_background">#08090F</color>
 </resources>

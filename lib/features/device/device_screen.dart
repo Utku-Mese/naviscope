@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:naviscope/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:naviscope/l10n/app_localizations.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../domain/enums/gnss_capability_level.dart';
 import '../../domain/models/device_capabilities.dart';
 import '../../l10n/extensions/gnss_capability_level_l10n.dart';
-import '../../shared/widgets/loading_shimmer.dart';
+import '../../shared/layout.dart';
+import '../../shared/widgets/state_view.dart';
 import '../../state/providers.dart';
-import '../learn/learn_screen.dart';
 import 'widgets/capability_matrix.dart';
-import 'widgets/language_toggle.dart';
 import 'widgets/permission_card.dart';
 
 class DeviceScreen extends ConsumerWidget {
@@ -20,127 +19,32 @@ class DeviceScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final capAsync = ref.watch(deviceCapabilitiesProvider);
-
     return Scaffold(
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            backgroundColor: AppColors.background,
-            title: Text(l10n.deviceTitle),
-          ),
-          capAsync.when(
-            loading: () => SliverPadding(
-              padding: const EdgeInsets.all(16),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  const ShimmerStatCard(),
-                  const SizedBox(height: 10),
-                  const ShimmerStatCard(),
-                  const SizedBox(height: 10),
-                  const ShimmerStatCard(),
-                ]),
-              ),
+      appBar: AppBar(title: Text(l10n.moreDeviceTitle)),
+      body: ref.watch(deviceCapabilitiesProvider).when(
+            skipLoadingOnRefresh: true,
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, __) => StateView(
+              icon: Icons.developer_board_off_outlined,
+              color: AppColors.warningAmber,
+              title: l10n.deviceErrorTitle,
+              message: l10n.deviceErrorBody,
+              actionLabel: l10n.actionRetry,
+              onAction: () => ref.invalidate(deviceCapabilitiesProvider),
             ),
-            error: (e, _) => SliverFillRemaining(
-              child: Center(
-                  child: Text(e.toString(),
-                      style:
-                          const TextStyle(color: AppColors.textSecondary))),
-            ),
-            data: (caps) => SliverPadding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16).copyWith(bottom: 32),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  const LanguageToggle(),
-                  const SizedBox(height: 12),
-                  const _LearnHubCard(),
-                  const SizedBox(height: 12),
-                  _PlatformCard(caps: caps),
-                  const SizedBox(height: 12),
-                  const PermissionCard(),
-                  const SizedBox(height: 12),
-                  CapabilityMatrix(caps: caps),
-                  const SizedBox(height: 12),
-                  _LimitationCard(caps: caps),
-                ]),
-              ),
+            data: (caps) => ListView(
+              padding: pagePadding(context),
+              children: [
+                _PlatformCard(caps: caps),
+                const SizedBox(height: 12),
+                const PermissionCard(),
+                const SizedBox(height: 12),
+                CapabilityMatrix(caps: caps),
+                const SizedBox(height: 12),
+                _LimitationCard(caps: caps),
+              ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LearnHubCard extends StatelessWidget {
-  const _LearnHubCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () {
-          Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (context) => const LearnScreen(),
-            ),
-          );
-        },
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AppColors.accentCyan.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.menu_book_outlined,
-                  color: AppColors.accentCyan,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.learnHubCardTitle,
-                      style: AppTypography.fieldLabel.copyWith(
-                        color: AppColors.textPrimary,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.learnHubCardSubtitle,
-                      style: AppTypography.caption.copyWith(height: 1.4),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right,
-                  color: AppColors.textTertiary.withValues(alpha: 0.8)),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
@@ -172,8 +76,10 @@ class _PlatformCard extends StatelessWidget {
                 size: 20,
               ),
               const SizedBox(width: 8),
-              Text(l10n.platformSection, style: AppTypography.fieldLabel),
-              const Spacer(),
+              Expanded(
+                child:
+                    Text(l10n.platformSection, style: AppTypography.fieldLabel),
+              ),
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

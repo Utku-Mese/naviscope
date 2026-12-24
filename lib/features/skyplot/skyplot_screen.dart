@@ -1,155 +1,91 @@
 import 'package:flutter/material.dart';
 import 'package:naviscope/l10n/app_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../domain/enums/gnss_constellation.dart';
+import '../../domain/models/gnss_snapshot.dart';
 import '../../l10n/extensions/gnss_constellation_l10n.dart';
+import '../../shared/layout.dart';
 import '../../shared/painters/skyplot_painter.dart';
-import '../../shared/widgets/platform_limit_widget.dart';
-import '../../state/providers.dart';
+import '../../shared/widgets/app_card.dart';
+import '../../shared/widgets/satellite_gate.dart';
 
-class SkyplotScreen extends ConsumerStatefulWidget {
+class SkyplotScreen extends StatefulWidget {
   const SkyplotScreen({super.key});
 
   @override
-  ConsumerState<SkyplotScreen> createState() => _SkyplotScreenState();
+  State<SkyplotScreen> createState() => _SkyplotScreenState();
 }
 
-class _SkyplotScreenState extends ConsumerState<SkyplotScreen> {
+class _SkyplotScreenState extends State<SkyplotScreen> {
   double _elevationMask = 0;
 
   @override
   Widget build(BuildContext context) {
+    return SatelliteGate(
+      title: AppLocalizations.of(context)!.skyViewTitle,
+      builder: (_, gnss) => _buildPlot(gnss),
+    );
+  }
+
+  Widget _buildPlot(GnssSnapshot gnss) {
     final l10n = AppLocalizations.of(context)!;
-    final capAsync = ref.watch(deviceCapabilitiesProvider);
-    final frameAsync = ref.watch(telemetryStreamProvider);
-
     return Scaffold(
-      body: capAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(e.toString())),
-        data: (caps) {
-          if (!caps.hasGnssStatus) {
-            return CustomScrollView(
-              slivers: [
-                SliverAppBar(
-                  pinned: true,
-                  backgroundColor: AppColors.background,
-                  title: Text(l10n.skyViewTitle),
-                ),
-                SliverFillRemaining(
-                  child: caps.isIOS
-                      ? PlatformLimitWidget(
-                          title: l10n.skyViewUnavailableTitle,
-                          message: l10n.skyViewUnavailableBody,
-                          platformNote: l10n.skyViewUnavailableNote,
-                          icon: Icons.radar_outlined,
-                        )
-                      : PlatformLimitWidget.androidApiTooLow(context),
-                ),
-              ],
-            );
-          }
-
-          return frameAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text(e.toString())),
-            data: (frame) {
-              final gnss = frame.gnss;
-              if (gnss == null || gnss.satellites.isEmpty) {
-                final needsFine = caps.isAndroid &&
-                    !caps.hasFineLocationPermission;
-                return Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        needsFine
-                            ? Icons.gps_off_outlined
-                            : Icons.radar_outlined,
-                        size: 48,
-                        color: AppColors.textSecondary,
+      appBar: AppBar(
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            children: [
+              Text(l10n.skyViewTitle),
+              const SizedBox(width: 12),
+              Text(
+                l10n.skyVisibleCount(gnss.satellitesVisible),
+                style: AppTypography.bodySecondary,
+              ),
+            ],
+          ),
+        ),
+      ),
+      body: ListView(
+        padding: pagePadding(context),
+        children: [
+          AppCard(
+            child: Center(
+              child: ConstrainedBox(
+                // Keeps the plot on screen in landscape and on tablets.
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: Semantics(
+                    image: true,
+                    label: l10n.satellitesUsedOfVisible(
+                        gnss.satellitesUsedInFix, gnss.satellitesVisible),
+                    child: CustomPaint(
+                      painter: SkyplotPainter(
+                        satellites: gnss.satellites,
+                        elevationMask: _elevationMask,
+                        ringLabel30: l10n.skyplotRing30,
+                        ringLabel60: l10n.skyplotRing60,
+                        cardinalNorth: l10n.cardinalNorth,
+                        cardinalEast: l10n.cardinalEast,
+                        cardinalSouth: l10n.cardinalSouth,
+                        cardinalWest: l10n.cardinalWest,
                       ),
-                      const SizedBox(height: 12),
-                      Text(
-                        needsFine
-                            ? l10n.capLimitPermission
-                            : l10n.acquiringSatellites,
-                        style: const TextStyle(color: AppColors.textSecondary),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                );
-              }
-
-              return CustomScrollView(
-                physics: const BouncingScrollPhysics(),
-                slivers: [
-                  SliverAppBar(
-                    pinned: true,
-                    backgroundColor: AppColors.background,
-                    title: Row(
-                      children: [
-                        Text(l10n.skyViewTitle),
-                        const SizedBox(width: 12),
-                        Text(
-                          l10n.skyVisibleCount(gnss.satellitesVisible),
-                          style: AppTypography.primaryValue.copyWith(
-                            fontSize: 14,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
                     ),
                   ),
-                  SliverPadding(
-                    padding: const EdgeInsets.all(16),
-                    sliver: SliverList(
-                      delegate: SliverChildListDelegate([
-                        Container(
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          padding: const EdgeInsets.all(16),
-                          child: AspectRatio(
-                            aspectRatio: 1,
-                            child: CustomPaint(
-                              painter: SkyplotPainter(
-                                satellites: gnss.satellites,
-                                elevationMask: _elevationMask,
-                                ringLabel30: l10n.skyplotRing30,
-                                ringLabel60: l10n.skyplotRing60,
-                                cardinalNorth: l10n.cardinalNorth,
-                                cardinalEast: l10n.cardinalEast,
-                                cardinalSouth: l10n.cardinalSouth,
-                                cardinalWest: l10n.cardinalWest,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        _ElevationMaskControl(
-                          value: _elevationMask,
-                          onChanged: (v) =>
-                              setState(() => _elevationMask = v),
-                        ),
-                        const SizedBox(height: 16),
-                        _SkyplotLegend(
-                          constellations: gnss.byConstellation.keys.toList(),
-                        ),
-                      ]),
-                    ),
-                  ),
-                ],
-              );
-            },
-          );
-        },
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _ElevationMaskControl(
+            value: _elevationMask,
+            onChanged: (v) => setState(() => _elevationMask = v),
+          ),
+          const SizedBox(height: 12),
+          _SkyplotLegend(constellations: gnss.byConstellation.keys.toList()),
+        ],
       ),
     );
   }
@@ -179,8 +115,9 @@ class _ElevationMaskControl extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(l10n.elevationMask, style: AppTypography.fieldLabel),
-              const Spacer(),
+              Expanded(
+                child: Text(l10n.elevationMask, style: AppTypography.fieldLabel),
+              ),
               Text(
                 '${value.toStringAsFixed(0)}°',
                 style: AppTypography.denseValue.copyWith(
@@ -202,9 +139,12 @@ class _ElevationMaskControl extends StatelessWidget {
               min: 0,
               max: 45,
               divisions: 9,
+              label: '${value.toStringAsFixed(0)}°',
+              semanticFormatterCallback: (v) => '${v.toStringAsFixed(0)}°',
               onChanged: onChanged,
             ),
           ),
+          Text(l10n.skyMaskHint, style: AppTypography.caption),
         ],
       ),
     );

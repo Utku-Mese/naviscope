@@ -3,6 +3,7 @@ import 'package:naviscope/l10n/app_localizations.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../domain/enums/gnss_capability_level.dart';
 import '../../../domain/models/device_capabilities.dart';
 
 class CapabilityMatrix extends StatelessWidget {
@@ -17,7 +18,7 @@ class CapabilityMatrix extends StatelessWidget {
     final entries = [
       _CapEntry(
         label: l10n.capGnssHardware,
-        supported: caps.hasGnssStatus || caps.isIOS,
+        supported: caps.gnssLevel != GnssCapabilityLevel.unavailable,
         note: null,
       ),
       _CapEntry(

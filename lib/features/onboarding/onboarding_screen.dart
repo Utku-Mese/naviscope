@@ -174,7 +174,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     );
                   },
                 ),
-                SizedBox(height: 8 + MediaQuery.paddingOf(context).bottom),
+                const SizedBox(height: 12),
               ],
             ),
           ),
@@ -361,6 +361,7 @@ class _OnboardingPage extends StatelessWidget {
                     filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                     child: Container(
                       width: double.infinity,
+                      constraints: const BoxConstraints(maxWidth: 520),
                       padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
                       decoration: BoxDecoration(
                         color: AppColors.surface.withValues(alpha: 0.55),
@@ -438,7 +439,8 @@ class _HeroIconBlock extends StatelessWidget {
           children: [
             CustomPaint(
               size: const Size(240, 176),
-              painter: _OrbitRingsPainter(color: accent.withValues(alpha: 0.35)),
+              painter:
+                  _OrbitRingsPainter(color: accent.withValues(alpha: 0.35)),
             ),
             ...List.generate(5, (i) {
               final a = (i / 5.0 + orbitHue) * 2 * math.pi;
@@ -619,7 +621,12 @@ class _BottomChrome extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Icon(Icons.arrow_back_rounded, size: 20),
+                      child: Icon(
+                        Icons.arrow_back_rounded,
+                        size: 20,
+                        semanticLabel:
+                            AppLocalizations.of(context)!.onboardingBack,
+                      ),
                     ),
                     const SizedBox(width: 12),
                   ],
@@ -649,12 +656,14 @@ class _BottomChrome extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              primaryLabel,
-                              style: AppTypography.body.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.background,
-                                letterSpacing: 0.3,
+                            Flexible(
+                              child: Text(
+                                primaryLabel,
+                                style: AppTypography.body.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.background,
+                                  letterSpacing: 0.3,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 8),

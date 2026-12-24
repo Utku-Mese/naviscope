@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
+import '../localized_upper.dart';
 
 enum StatCardSize { hero, primary, secondary, compact }
 
@@ -58,45 +59,43 @@ class StatCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    label.toUpperCase(),
-                    style: AppTypography.fieldLabel.copyWith(
-                      color: accentColor?.withValues(alpha: 0.8) ??
-                          AppColors.textSecondary,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      localizedUpper(context, label),
+                      style: AppTypography.fieldLabel.copyWith(
+                        color: accentColor?.withValues(alpha: 0.8) ??
+                            AppColors.textSecondary,
+                      ),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 if (trailing != null) trailing!,
               ],
             ),
             SizedBox(height: _labelValueGap),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Flexible(
-                  child: Text(
-                    value,
-                    style: _valueStyle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (unit != null) ...[
-                  const SizedBox(width: 4),
-                  Text(unit!, style: AppTypography.unit),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(value, style: _valueStyle),
+                  if (unit != null) ...[
+                    const SizedBox(width: 4),
+                    Text(unit!, style: AppTypography.unit),
+                  ],
                 ],
-              ],
+              ),
             ),
             if (subLabel != null) ...[
               const SizedBox(height: 4),
               Text(
                 subLabel!,
                 style: AppTypography.caption,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ],
           ],

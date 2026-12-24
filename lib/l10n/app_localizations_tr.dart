@@ -12,7 +12,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appTitle => 'Naviscope';
 
   @override
-  String get navDashboard => 'Gösterge';
+  String get navDashboard => 'Panel';
 
   @override
   String get navSatellites => 'Uydular';
@@ -24,13 +24,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get navMap => 'Harita';
 
   @override
-  String get navDevice => 'Cihaz';
-
-  @override
-  String get languageSection => 'Dil';
-
-  @override
-  String get languageEnglish => 'İngilizce';
+  String get languageEnglish => 'English';
 
   @override
   String get languageTurkish => 'Türkçe';
@@ -39,19 +33,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brandNaviscope => 'NAVISCOPE';
 
   @override
-  String get stateLoading => 'YÜKLENİYOR';
-
-  @override
-  String get stateError => 'HATA';
-
-  @override
   String get positionLabel => 'KONUM';
 
   @override
-  String get latLabel => 'EN';
+  String get latLabel => 'ENLEM';
 
   @override
-  String get lonLabel => 'BOY';
+  String get lonLabel => 'BOYLAM';
 
   @override
   String get dashAltitude => 'İrtifa';
@@ -63,20 +51,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dashHeading => 'Yön';
 
   @override
-  String get dashAccuracy => 'Y. Doğruluk';
-
-  @override
-  String get dashAltUnitMsl => 'm MSL';
-
-  @override
-  String dashAltSublabel(String feet, String vacc) {
-    return '$feet ft · Dikey ±$vacc m';
-  }
-
-  @override
-  String dashVertAccLine(String v) {
-    return 'D: $v m';
-  }
+  String get dashAccuracy => 'Yatay doğruluk';
 
   @override
   String get dashSparkAccuracy => 'YATAY DOĞRULUK';
@@ -85,7 +60,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dashSparkSpeed => 'HIZ';
 
   @override
-  String get dashSparkCn0 => 'ORT. CN0';
+  String get dashSparkCn0 => 'ORTALAMA C/N0';
 
   @override
   String get iosSatelliteNote =>
@@ -93,9 +68,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get timestampUtcSuffix => ' UTC';
-
-  @override
-  String get locationUnavailableTitle => 'Konum Kullanılamıyor';
 
   @override
   String get satellitesSection => 'UYDULAR';
@@ -110,19 +82,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get satellitesTitle => 'UYDULAR';
 
   @override
-  String get noGnssData => 'GNSS verisi yok';
-
-  @override
   String get signalStrength => 'SİNYAL GÜCÜ';
-
-  @override
-  String get scaleZero => '0';
-
-  @override
-  String get scaleDash => '—';
-
-  @override
-  String get scaleFiftyDbHz => '50 dBHz';
 
   @override
   String get filterAll => 'Tümü';
@@ -148,30 +108,16 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get skyViewUnavailableTitle => 'Gökyüzü Görünümü Kullanılamıyor';
-
-  @override
-  String get skyViewUnavailableBody =>
-      'Gökyüzü grafiği, iOS\'un herkese açık API\'leri üzerinden sunulmayan uydu azimut ve yükseliş verilerini gerektirir.';
-
-  @override
-  String get skyViewUnavailableNote =>
-      'Uydu konumlarının tam gökyüzü görünümü Android\'de (API 24+) kullanılabilir.';
-
-  @override
-  String get acquiringSatellites => 'Uydular aranıyor...';
-
-  @override
   String get elevationMask => 'YÜKSEKLİK MASKESİ';
 
   @override
-  String get legend => 'GÖSTERGE';
+  String get legend => 'AÇIKLAMA';
 
   @override
-  String get legendUsedInFix => 'Sabitlemede kullanılan';
+  String get legendUsedInFix => 'Konumda kullanılan';
 
   @override
-  String get legendNotInFix => 'Sabitlemede kullanılmayan';
+  String get legendNotInFix => 'Kullanılmayan';
 
   @override
   String get cardinalNorth => 'K';
@@ -192,28 +138,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get skyplotRing60 => '60°';
 
   @override
-  String get mapHudAltPrefix => 'İrt ';
-
-  @override
-  String get mapHudAccSep => '  ';
-
-  @override
-  String get mapHudAccPlusMinus => '±';
-
-  @override
-  String get mapHudMetersSuffix => ' m';
-
-  @override
-  String get deviceTitle => 'CİHAZ';
-
-  @override
   String get platformSection => 'PLATFORM';
 
   @override
   String get rowPlatform => 'Platform';
 
   @override
-  String get rowOsVersion => 'İS Sürümü';
+  String get rowOsVersion => 'Sistem sürümü';
 
   @override
   String get rowDevice => 'Cihaz';
@@ -291,42 +222,39 @@ class AppLocalizationsTr extends AppLocalizations {
   String get deviceNo => 'HAYIR';
 
   @override
-  String get locationPermissionTitle => 'KONUM İZNİ';
+  String get locationPermissionTitle => 'KONUM ERİŞİMİ';
 
   @override
-  String get locationGrantedPrecise => 'Tam konum erişimi verildi';
+  String get locationGrantedPrecise => 'Kesin konuma izin verildi';
 
   @override
-  String get locationRequired => 'Konum izni gerekli';
+  String get locationRequired => 'İzin verilmedi';
 
   @override
-  String get grantButton => 'Ver';
-
-  @override
-  String get permScreenTitle => 'Konum Erişimi Gerekli';
+  String get permScreenTitle => 'Naviscope konum iznine ihtiyaç duyar';
 
   @override
   String get permScreenBody =>
-      'Naviscope\'un canlı GNSS telemetrisi, uydu sinyal verileri ve haritadaki konumunuzu gösterebilmesi için tam konum erişimine ihtiyacı vardır.';
+      'Konumunuz; uyduları, konum ve hız bilgisini ve haritayı göstermek için kullanılır. Uydu verilerini görmek için bir sonraki adımda “Kesin” seçeneğini belirleyin.';
 
   @override
-  String get permFeatureSatellite => 'GPS uydu verileri';
+  String get permFeatureSatellite => 'Canlı uydu verileri';
 
   @override
-  String get permFeaturePosition => 'Anlık konum ve irtifa';
+  String get permFeaturePosition => 'Konum ve irtifa';
 
   @override
   String get permFeatureMotion => 'Hız, yön ve doğruluk';
 
   @override
-  String get permFeatureMap => 'Doğruluk görselleştirmeli harita';
+  String get permFeatureMap => 'Haritada konumunuz';
 
   @override
-  String get permGrantButton => 'Konum Erişimine İzin Ver';
+  String get permGrantButton => 'Konum erişimine izin ver';
 
   @override
   String get permFooterPrivacy =>
-      'Konumunuz yalnızca cihazda işlenir; uzak sunucuya kaydedilmez.';
+      'Konumunuz bu cihazda kalır. Yalnızca harita, baktığınız bölgenin görüntülerini OpenStreetMap’ten indirir.';
 
   @override
   String get platformLimitIosSatTitle => 'Uydu Verisi Kullanılamıyor';
@@ -354,7 +282,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statusGnssLock => 'GNSS KİLİTLENDİ';
 
   @override
-  String get statusAcquiring => 'SİNYAL ALINIYOR';
+  String get statusAcquiring => 'SİNYAL ARANIYOR';
 
   @override
   String get statusPermissionRequired => 'İZİN GEREKLİ';
@@ -369,7 +297,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get liveLabel => 'CANLI';
 
   @override
-  String get offlineLabel => 'ÇEVRIMDIŞI';
+  String get offlineLabel => 'ÇEVRİMDIŞI';
 
   @override
   String get noSatellites => 'Uydu yok';
@@ -380,22 +308,22 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get constellationsTitle => 'TAKIMYILDIZLARI';
+  String get constellationsTitle => 'UYDU SİSTEMLERİ';
 
   @override
   String get satCenterLabel => 'UYD';
 
   @override
-  String get fixTypeNone => 'Sinyal Yok';
+  String get fixTypeNone => 'Konum yok';
 
   @override
   String get fixTypeSearching => 'Aranıyor';
 
   @override
-  String get fixType2D => '2B Sabitlendi';
+  String get fixType2D => '2B konum';
 
   @override
-  String get fixType3D => '3B Sabitlendi';
+  String get fixType3D => '3B konum';
 
   @override
   String get locationSourceGnss => 'GPS';
@@ -414,7 +342,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get capLimitPartialAndroid =>
-      'Bu cihaz Android API < 24 çalıştırıyor. Uydu düzeyinde veri yok; yalnızca temel konum sağlanır.';
+      'Bu cihazda Android 7.0’dan eski bir sürüm çalışıyor. Uydu ayrıntıları kullanılamaz, yalnızca temel konum bilgisi sağlanır.';
 
   @override
   String get capLimitIos =>
@@ -422,10 +350,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get capLimitPermission =>
-      'GNSS verisine erişmek için konum izni gerekir. Ayarlar\'dan izin verin.';
+      'Uydu verilerini görmek için kesin konuma izin verin.';
 
   @override
-  String get capLimitUnavailable => 'Bu cihazda GNSS donanımı algılanmadı.';
+  String get capLimitUnavailable => 'Bu cihazda GNSS alıcısı bulunamadı.';
 
   @override
   String get constellationGps => 'GPS';
@@ -473,22 +401,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get headingNW => 'KB';
 
   @override
-  String get qualityScoreLabel => 'SKOR';
+  String get qualityScoreLabel => 'PUAN';
 
   @override
-  String get qualityScoreTooltip => 'GNSS kalite skoru (0–100)';
+  String get qualityScoreTooltip =>
+      'Konum türü, kullanılan uydu sayısı ve sinyal gücüne göre 0 ile 100 arası sinyal kalitesi';
 
   @override
   String get qualityScoreSuffix => '/100';
-
-  @override
-  String get unitMeters => 'm';
-
-  @override
-  String get unitKmh => 'km/h';
-
-  @override
-  String get unitKnots => 'kn';
 
   @override
   String get unitDegrees => '°';
@@ -506,86 +426,541 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingGetStarted => 'Başla';
 
   @override
-  String get onboardingSlide1Title => 'Canlı GNSS kokpiti';
+  String get onboardingSlide1Title => 'Canlı GNSS göstergeniz';
 
   @override
   String get onboardingSlide1Body =>
-      'Naviscope; konum, irtifa, hız, doğruluk ve desteklenen Android cihazlarda uydu gökyüzü ile sinyal gücünü tek bir enstrüman tarzı gösterge panelinde akıtır.';
+      'Telefonunuzun ölçtüğü konum, irtifa, hız ve doğruluk bilgilerini, sinyalini aldığı tüm uydularla birlikte görün.';
 
   @override
-  String get onboardingSlide2Title => 'Gökyüzü ve harita';
+  String get onboardingSlide2Title => 'Gökyüzü, harita ve araçlar';
 
   @override
   String get onboardingSlide2Body =>
-      'Takımyıldızları, CN0 çubukları ve canlı haritayı inceleyin. Telemetri yalnızca cihazınızda kalır; sunucularımıza yüklenmez.';
+      'Uyduların gökyüzündeki yerini izleyin, haritada kendinizi takip edin; pusula, hız göstergesi ve koordinat araçlarını kullanın. Verileriniz bu cihazda kalır.';
 
   @override
   String get onboardingSlide3Title => 'Konum erişimi';
 
   @override
   String get onboardingSlide3Body =>
-      'İstenildiğinde konum iznini verin. Android\'de tam uydu verisi için mümkünse tam konumu seçin. Bunu istediğiniz zaman sistem ayarlarından değiştirebilirsiniz.';
+      'Naviscope birazdan konum izninizi isteyecek. Uydu verilerini görmek için “Kesin” seçeneğini belirleyin. Bunu sistem ayarlarından istediğiniz zaman değiştirebilirsiniz.';
 
   @override
-  String get learnScreenTitle => 'GNSS ve konum';
+  String get navMore => 'Daha fazla';
 
   @override
-  String get learnHubCardTitle => 'GNSS ve konum rehberi';
+  String get actionRetry => 'Tekrar dene';
 
   @override
-  String get learnHubCardSubtitle =>
-      'GNSS ve GPS nedir, sabitleme nasıl hesaplanır, doğruluk ve sinyaller, Naviscope’un telefonda ne gösterdiği.';
+  String get actionOpenSettings => 'Ayarları aç';
 
   @override
-  String get learnIntroTitle => 'Bu rehberi nasıl kullanmalısınız';
+  String get actionCopy => 'Kopyala';
+
+  @override
+  String get actionShare => 'Paylaş';
+
+  @override
+  String get actionReset => 'Sıfırla';
+
+  @override
+  String get copiedMessage => 'Panoya kopyalandı';
+
+  @override
+  String get shareFailedMessage => 'Şu anda paylaşım yapılamıyor.';
+
+  @override
+  String linkFailedMessage(String url) {
+    return 'Bu adresi açacak bir tarayıcı bulunamadı: $url';
+  }
+
+  @override
+  String get statusNetworkOnly => 'AĞ KONUMU';
+
+  @override
+  String get statusStale => 'SON BİLİNEN KONUM';
+
+  @override
+  String get staleLabel => 'BEKLENİYOR';
+
+  @override
+  String get stateSearchingTitle => 'İlk konum bekleniyor';
+
+  @override
+  String get stateSearchingBody =>
+      'Açık havaya çıkın ve gökyüzünü iyi gören bir yerde bekleyin. İlk konum genellikle bir dakikadan kısa sürede bulunur. Telefon uzun süre kullanılmadıysa veya uzun bir yolculuktan sonra birkaç dakika sürebilir.';
+
+  @override
+  String get stateSearchingAction => 'Daha iyi konum için ipuçları';
+
+  @override
+  String get stateErrorTitle => 'Konum verisi alınamıyor';
+
+  @override
+  String get stateErrorBody =>
+      'Naviscope, telefondan konum verisini okuyamadı. Tekrar deneyin. Sorun sürerse telefonu yeniden başlatın.';
+
+  @override
+  String get stateServicesOffTitle => 'Konum kapalı';
+
+  @override
+  String get stateServicesOffBody =>
+      'Canlı verileri görmek için telefon ayarlarından konumu açın. Açtığınızda Naviscope kendiliğinden devam eder.';
+
+  @override
+  String get stateServicesOffAction => 'Konumu aç';
+
+  @override
+  String get stateNoGnssTitle => 'Uydu alıcısı yok';
+
+  @override
+  String get stateNoGnssBody =>
+      'Bu cihazda GNSS alıcısı olmadığı için gösterilecek uydu yok. Konum, daha düşük doğrulukla Wi-Fi ve mobil ağlardan alınır.';
+
+  @override
+  String get stateNoGnssAction => 'Cihaz ayrıntıları';
+
+  @override
+  String get statePreciseTitle => 'Kesin konum kapalı';
+
+  @override
+  String get statePreciseBody =>
+      'Android, uydu verilerini yalnızca kesin konum izni olan uygulamalarla paylaşır. Yaklaşık konumla konumunuz kabaca gösterilir ve uydu ekranları boş kalır.';
+
+  @override
+  String get statePreciseAction => 'Kesin konuma izin ver';
+
+  @override
+  String get stateNoSatellitesTitle => 'Uydular aranıyor';
+
+  @override
+  String get stateNoSatellitesBody =>
+      'Henüz uydu sinyali yok. Çatı, duvar ve metal yüzeyler sinyali engeller. En iyi sonucu açık havada alırsınız.';
+
+  @override
+  String get permBlockedTitle => 'Konum erişimi engellendi';
+
+  @override
+  String get permBlockedBody =>
+      'Android bu izni artık sormuyor. Ayarları açın, İzinler bölümünden Konum’a girin ve uygulamayı kullanırken erişime izin verin.';
+
+  @override
+  String get dashZoneLabel => 'DİLİM';
+
+  @override
+  String get dashEastingLabel => 'DOĞU';
+
+  @override
+  String get dashNorthingLabel => 'KUZEY';
+
+  @override
+  String get dashVerticalAccuracy => 'Dikey doğruluk';
+
+  @override
+  String get dashAltitudeNote =>
+      'Deniz seviyesine değil, WGS84 elipsoidine göre';
+
+  @override
+  String dashSource(String source) {
+    return 'Kaynak: $source';
+  }
+
+  @override
+  String get dashRadius68 => '%68 yarıçapı';
+
+  @override
+  String get dashRange68 => '%68 aralığı';
+
+  @override
+  String dashLocalTime(String time, String offset) {
+    return '$time yerel saat ($offset)';
+  }
+
+  @override
+  String dashLastFixAge(String age) {
+    return 'Son konum $age önce';
+  }
+
+  @override
+  String ageSeconds(int n) {
+    return '$n sn';
+  }
+
+  @override
+  String ageMinutes(int n) {
+    return '$n dk';
+  }
+
+  @override
+  String ageHours(int n) {
+    return '$n sa';
+  }
+
+  @override
+  String ageDays(int n) {
+    return '$n gün';
+  }
+
+  @override
+  String get satFilterEmpty => 'Bu filtreye uyan uydu yok.';
+
+  @override
+  String get satUsed => 'Konum hesabında kullanılıyor';
+
+  @override
+  String get satNotUsed => 'Konum hesabında kullanılmıyor';
+
+  @override
+  String satellitesUsedOfVisible(int used, int visible) {
+    return '$visible uydudan $used tanesi kullanılıyor';
+  }
+
+  @override
+  String get skyMaskHint => 'Bu açının altındaki uydular soluk gösterilir.';
+
+  @override
+  String get mapTitle => 'HARİTA';
+
+  @override
+  String mapHudAltitude(String value) {
+    return 'İrt $value';
+  }
+
+  @override
+  String get mapOfflineMessage =>
+      'Harita görüntüleri yüklenemedi. Konumunuz gösterilmeye devam ediyor.';
+
+  @override
+  String get mapAttribution => '© OpenStreetMap contributors';
+
+  @override
+  String get mapRecentre => 'Konumuma ortala';
+
+  @override
+  String get mapFollowing => 'Konumunuz takip ediliyor';
+
+  @override
+  String get deviceErrorTitle => 'Cihaz ayrıntıları alınamadı';
+
+  @override
+  String get deviceErrorBody =>
+      'Naviscope, bu cihazın neleri desteklediğini okuyamadı.';
+
+  @override
+  String get locationGrantedApproximate => 'Yalnızca yaklaşık konum';
+
+  @override
+  String get headingUnknown => 'Yön yok';
+
+  @override
+  String get directionN => 'Kuzey';
+
+  @override
+  String get directionNE => 'Kuzeydoğu';
+
+  @override
+  String get directionE => 'Doğu';
+
+  @override
+  String get directionSE => 'Güneydoğu';
+
+  @override
+  String get directionS => 'Güney';
+
+  @override
+  String get directionSW => 'Güneybatı';
+
+  @override
+  String get directionW => 'Batı';
+
+  @override
+  String get directionNW => 'Kuzeybatı';
+
+  @override
+  String get onboardingBack => 'Geri';
+
+  @override
+  String get moreTitle => 'DAHA FAZLA';
+
+  @override
+  String get moreSessionsTitle => 'Kayıtlar';
+
+  @override
+  String get moreSessionsSubtitle => 'Kaydettiğiniz oturumlar';
+
+  @override
+  String get moreToolsTitle => 'Araçlar';
+
+  @override
+  String get moreToolsSubtitle => 'Pusula, hız göstergesi, koordinatlar';
+
+  @override
+  String get moreLearnTitle => 'Öğren';
+
+  @override
+  String get moreLearnSubtitle => 'Uydularla konum bulma nasıl çalışır?';
+
+  @override
+  String get moreDeviceTitle => 'Cihaz ve özellikler';
+
+  @override
+  String get moreDeviceSubtitle => 'Telefonunuzun alıcısı neleri destekliyor?';
+
+  @override
+  String get moreSettingsTitle => 'Ayarlar';
+
+  @override
+  String get moreSettingsSubtitle => 'Birimler, koordinatlar, ekran, dil';
+
+  @override
+  String get moreAboutTitle => 'Hakkında';
+
+  @override
+  String get moreAboutSubtitle => 'Sürüm, gizlilik, lisanslar';
+
+  @override
+  String get compassTitle => 'Pusula';
+
+  @override
+  String get compassSubtitle => 'Manyetik yön';
+
+  @override
+  String get compassHint =>
+      'Telefonu yatay tutun; metal, mıknatıs ve hoparlörlerden uzak durun. Yön yanlış görünüyorsa telefonu havada birkaç kez sekiz çizer gibi hareket ettirin.';
+
+  @override
+  String get compassNorthNote =>
+      'Pusula manyetik kuzeyi gösterir. Gerçek kuzey, bulunduğunuz yere göre birkaç derece farklı olabilir.';
+
+  @override
+  String get compassWaiting => 'Pusula sensörü bekleniyor';
+
+  @override
+  String get compassUnavailableTitle => 'Pusula verisi yok';
+
+  @override
+  String get compassUnavailableBody =>
+      'Bu cihazda manyetometre olmayabilir veya sensör yanıt vermiyor. Hareket ederken gittiğiniz yönü, GNSS verisiyle panelde görebilirsiniz.';
+
+  @override
+  String compassSemantics(String degrees, String direction) {
+    return '$degrees derece, $direction';
+  }
+
+  @override
+  String get speedometerTitle => 'Hız göstergesi';
+
+  @override
+  String get speedometerSubtitle => 'Anlık, en yüksek ve ortalama hız';
+
+  @override
+  String get speedMaximum => 'En yüksek';
+
+  @override
+  String get speedAverage => 'Ortalama';
+
+  @override
+  String get speedNote =>
+      'Bu ekranı açtığınızdan veya son sıfırlamadan beri. Ortalamaya duraklamalar da dahildir.';
+
+  @override
+  String get speedNoData => 'Telefon henüz hız bilgisi vermiyor';
+
+  @override
+  String get coordinatesTitle => 'Koordinatlar';
+
+  @override
+  String get coordinatesSubtitle => 'Ondalık, DMS, UTM ve MGRS';
+
+  @override
+  String get coordinatesSourceCurrent => 'Konumum';
+
+  @override
+  String get coordinatesSourceManual => 'Elle gir';
+
+  @override
+  String get coordinatesDecimal => 'Ondalık derece';
+
+  @override
+  String get coordinatesDms => 'Derece, dakika, saniye';
+
+  @override
+  String get coordinatesUtm => 'UTM';
+
+  @override
+  String get coordinatesMgrs => 'MGRS';
+
+  @override
+  String get coordinatesLatitude => 'Enlem';
+
+  @override
+  String get coordinatesLongitude => 'Boylam';
+
+  @override
+  String get coordinatesLatitudeError => '−90 ile 90 arasında bir sayı girin';
+
+  @override
+  String get coordinatesLongitudeError =>
+      '−180 ile 180 arasında bir sayı girin';
+
+  @override
+  String get coordinatesOutOfRange =>
+      'Kutuplara bu kadar yakın yerlerde tanımlı değildir';
+
+  @override
+  String get coordinatesManualPrompt =>
+      'Enlem ve boylamı ondalık derece olarak girin. Güney ve batı için eksi işareti kullanın.';
+
+  @override
+  String get coordinatesShareAll => 'Tüm biçimleri paylaş';
+
+  @override
+  String get coordinatesDatumNote => 'Tüm değerler WGS84 datumuna göredir.';
+
+  @override
+  String get settingsUnits => 'Birimler';
+
+  @override
+  String get unitsMetric => 'Metrik';
+
+  @override
+  String get unitsImperial => 'İngiliz birimleri';
+
+  @override
+  String get unitsNautical => 'Denizcilik';
+
+  @override
+  String get settingsCoordinates => 'Paneldeki koordinat biçimi';
+
+  @override
+  String get settingsScreen => 'Ekran';
+
+  @override
+  String get settingsKeepScreenOn => 'Ekranı açık tut';
+
+  @override
+  String get settingsKeepScreenOnNote =>
+      'Naviscope açıkken ekran kapanmaz. Pil tüketimi artar.';
+
+  @override
+  String get settingsLanguage => 'Dil';
+
+  @override
+  String get languageSystem => 'Telefonla aynı';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Sürüm $version';
+  }
+
+  @override
+  String get aboutDescription =>
+      'Naviscope, telefonunuzun uydu alıcısını okunaklı bir göstergeye dönüştürür: konum, hız, doğruluk ve görünen tüm uydular, canlı olarak.';
+
+  @override
+  String get aboutPrivacyTitle => 'Konumunuz bu cihazda kalır';
+
+  @override
+  String get aboutPrivacyBody =>
+      'Naviscope’ta hesap, reklam ve analiz aracı yoktur. Konumunuz, uydu verileri ve kayıtlarınız, siz paylaşmadıkça yalnızca bu cihazda işlenir ve saklanır.\n\nTek bir istisna var: Harita, görüntülerini OpenStreetMap’ten indirir. Bu nedenle haritayı açtığınızda OpenStreetMap sunucularına IP adresiniz ve baktığınız harita bölgesi iletilir.';
+
+  @override
+  String get aboutPrivacyPolicy => 'Gizlilik politikası';
+
+  @override
+  String get aboutMapData => 'Harita verileri © OpenStreetMap contributors';
+
+  @override
+  String get aboutLicences => 'Açık kaynak lisansları';
+
+  @override
+  String get scaleZeroToFifty => '0–50 dBHz';
+
+  @override
+  String get compassMagneticLabel => 'MANYETİK YÖN';
+
+  @override
+  String get learnScreenTitle => 'GNSS rehberi';
+
+  @override
+  String get learnIntroTitle => 'Uydularla konum bulma: kısa rehber';
 
   @override
   String get learnIntroBody =>
-      'Aşağıdaki bölümler birbirinden bağımsız konulardır; istediğiniz sırayla açabilirsiniz. Uydu tabanlı konumlandırmanın pratik düzeyde nasıl işlediğini özetler — Naviscope’taki canlı sayıları okurken bağlam sağlar. Bu içerik eğitim amaçlıdır; sertifikalı avyonik veya ölçüm ekipmanının yerine geçmez.';
+      'Her bölüm, Naviscope’ta gördüğünüz bir bilgiyi açıklar. İstediğiniz sırayla açabilirsiniz.';
 
   @override
-  String get learnSec1Title => 'GNSS nedir?';
+  String get learnHowTitle => 'GNSS nasıl çalışır?';
 
   @override
-  String get learnSec1Body =>
-      'GNSS, Global Navigation Satellite System (Küresel Uydu Navigasyon Sistemi) kısaltmasıdır: orta Dünya yörüngesinden (yaklaşık 20.000 km) yere, denize ve havaya yön bulma sinyalleri yayınlayan uydu ailelerinin genel adıdır.\n\nHer takımyıldız bir devlet veya kurum tarafından işletilir: ABD GPS’i, Avrupa Galileo, Rusya GLONASS, Çin BeiDou, Japonya QZSS, Hindistan NavIC (IRNSS); ayrıca WAAS, EGNOS, MSAS gibi bölgesel iyileştirme (SBAS) sistemleri bütünlük ve doğruluğu artırır.\n\nTemel bir GNSS sabitlemesi için internete bağlanmak şart değildir; alıcı radyo sinyallerini dinler, navigasyon verisini çözer, birden çok uyduya olan uzaklıkları ölçer ve konum denklemini cihazınızda çözer.';
+  String get learnHowBody =>
+      'GNSS, küresel uydu konumlama sistemlerinin genel adıdır (Global Navigation Satellite System). Her uydu atom saatleri taşır ve saat bilgisini kendi yörüngesiyle birlikte sürekli yayınlar. Telefonunuz yalnızca dinler: Uydulara hiçbir şey göndermez ve internete ihtiyaç duymaz.\n\nAlıcı, sinyalin gönderildiği an ile ulaştığı anı karşılaştırır. Aradaki gecikme ışık hızıyla çarpılınca uyduya olan uzaklık bulunur. Telefonun saati kusursuz olmadığı için buna “sözde uzaklık” (pseudorange) denir. Saatteki mikrosaniyelik bir hata bile 300 metreye karşılık gelir.\n\nGeriye dört bilinmeyen kalır: enlem, boylam, yükseklik ve telefonun saat hatası. En az dört uydu gerekmesinin nedeni budur. Eklenen her uydu sonucu daha güvenilir yapar.';
 
   @override
-  String get learnSec2Title => 'GPS ile GNSS farkı';
+  String get learnSystemsTitle => 'Uydu sistemleri';
 
   @override
-  String get learnSec2Body =>
-      'GPS (resmi adıyla NAVSTAR GPS), ABD’nin işlettiği takımyıldızdır. Günlük dilde “GPS” denildiğinde çoğu zaman her tür uydu navigasyonu kastedilir; teknik olarak GPS yalnızca bir GNSS’tir.\n\nGünümüz akıllı telefonları çoklu GNSS alıcıdır: aynı anda birden fazla takımyıldızı izleyerek gökyüzünde daha çok uydu, daha iyi geometri ve şehir içi veya ağaç altında daha iyi kullanılabilirlik sağlar.\n\nHer uydu L-bandı taşıyıcılarında (örneğin sivil “L1” sınıfına yakın 1575 MHz çevresinde) sinyal yayınlar. Alıcılar kod gecikmesini ve gerektiğinde taşıyıcı fazını ölçür; Naviscope işletim sisteminin sunduğu ölçütlere göre CN0 (sinyal gücü) ve sabitlemede kullanılan uydular gibi sadeleştirilmiş göstergeleri sunar.';
+  String get learnSystemsBody =>
+      'GPS, mevcut sistemlerden yalnızca biridir. Günümüz telefonları birden fazla sistemi birlikte kullanır. Böylece seçilebilecek uydu sayısı artar.\n\n• GPS: ABD, yaklaşık 20.200 km yükseklikte\n• GLONASS (GLO): Rusya, yaklaşık 19.100 km\n• Galileo (GAL): Avrupa Birliği, yaklaşık 23.200 km\n• BeiDou (BDS): Çin, yaklaşık 21.500 km; ayrıca Asya ve Pasifik üzerinde daha yüksek yörüngelerde uyduları vardır\n• QZSS: Japonya, Doğu Asya ve Okyanusya’da kapsamayı güçlendirir\n• SBAS: Avrupa’da EGNOS, Kuzey Amerika’da WAAS gibi, düzeltme bilgisi yayınlayan yer sabit uydular\n\nHer telefon her sistemi desteklemez. Bir sistemin listenizde hiç görünmemesi normaldir.';
 
   @override
-  String get learnSec3Title => 'Konum nasıl hesaplanır?';
+  String get learnFixTitle => 'Konum türleri';
 
   @override
-  String get learnSec3Body =>
-      'Uydularda çok stabil atom saatleri bulunur. Navigasyon mesajı; yörünge (efemeris), saat düzeltmeleri ve zaman damgalarını içerir. Alıcınız, gelen sinyal zamanını kendi saatiyle karşılaştırarak sözde menzil (pseudorange) — gerçek uzaklığa eklenen ortak bir saat hatası — tahmin eder.\n\nDört veya daha fazla iyi pseudorange ile alıcı genişlik, boylam, irtifa ve saat ofsetini (dört bilinmeyen) çözebilir. Daha az uyduyla 2B sabitleme (irtifa varsayılarak) veya sabitleme olmayabilir.\n\nGeometri kritiktir: görünür uydular gökyüzünün tek bir diliminde toplanmışsa DOP (precision/dilution) kötüleşir ve yatay hata güçlü sinyallere rağmen büyür. Gökyüzüne yayılmış uydular DOP’u düşürür ve genelde hatayı sıkıştırır.';
+  String get learnFixBody =>
+      '“Fix”, uydulardan hesaplanan konum demektir.\n\n• Aranıyor: Uydular görünüyor olabilir ama henüz yeterli sayıda uydu kullanılamıyor.\n• 2B konum: Üç uydu kullanılıyor. Yükseklik varsayıldığı için irtifa değerine güvenmeyin.\n• 3B konum: Dört veya daha fazla uydu kullanılıyor. Hem konum hem irtifa hesaplanıyor.\n\nBir uydunun kullanılabilmesi için telefonun o uydunun hassas yörünge verisini (efemeris) alması gerekir. Bu veriyi uydudan almak, kesintisiz sinyalle yaklaşık 30 saniye sürer. İnternet bağlantısı varsa telefon bu veriyi önceden indirebilir ve ilk konum daha çabuk bulunur.\n\nAndroid konum türünü doğrudan bildirmez. Naviscope bunu, kullanılan uydu sayısından çıkarır.';
 
   @override
-  String get learnSec4Title => 'Doğruluk, CN0 ve “sabitlemede kullanılan”';
+  String get learnCn0Title => 'Sinyal gücü (C/N0)';
 
   @override
-  String get learnSec4Body =>
-      'İşletim sisteminin raporladığı yatay doğruluk istatistiksel bir belirsizliktir (Android’deki yatay doğruluk alanı çoğu zaman yaklaşık %68 güven aralığı düşünülerek üretilir) — sert bir garanti değildir; sinyal kalitesi, geometri, çokyolluluk ve dahili filtreleme bir araya gelir.\n\nCN0 (dBHz), taşıyıcı-gürültü oranını ifade eder; gürültüye göre sinyalin ne kadar “güçlü” göründüğünü ölçer. Yüksek CN0 genelde daha sağlam izleme demektir; ancak çokyolluluk varsa yüksek CN0 tek başına küçük konum hatası anlamına gelmeyebilir.\n\nÇokyolluluk; bina, araç, su gibi yüzeylerden yansıyarak aynı uydunun birden fazla yolla gelmesidir; alıcı bazen yanlış gecikmeyi kilitler. Şehir koridorları hem çokyolluluğu hem geometriyi zorlaştırır.\n\n“Sabitlemede kullanılan”, filtre o uyduyu anlık konum çözümüne dahil ettiğinde (platform bunu açtığında) işaretlenir. Üreticiye göre bu kümenin güncellenme hızı farklıdır.';
+  String get learnCn0Body =>
+      'C/N0 (CN0 olarak da yazılır), uydu sinyalinin arka plan gürültüsünden ne kadar ayrıştığını gösterir. Birimi dBHz’dir. Telefonlar için kabaca şöyle okuyabilirsiniz:\n\n• 20’nin altı: çok zayıf, çoğu zaman kullanılamaz\n• 20–30: zayıf ama kullanılabilir\n• 30–40: iyi\n• 40’ın üstü: çok güçlü, açık gökyüzünde görülür\n\nÖlçek logaritmiktir: 3 dB’lik artış, sinyal gücünün iki katına çıkması demektir. Ufka yakın uyduların sinyali genellikle daha zayıftır, çünkü atmosferde daha uzun yol alır ve daha çok engelle karşılaşır.\n\nGüçlü sinyal tek başına doğru konum anlamına gelmez. Uyduların dağılımı ve yansımalar da önemlidir.';
 
   @override
-  String get learnSec5Title => 'İrtifa, hız ve yön';
+  String get learnDopTitle => 'Uydu dağılımı ve DOP';
 
   @override
-  String get learnSec5Body =>
-      'GNSS irtifası çoğu zaman bir referans elipsoidine göre yüksekliktir (örneğin WGS84), havacılık haritalarındaki deniz seviyesine göre yükseklikle doğrudan aynı olmayabilir. Ortometrik yükseklik gerekiyorsa jeoit ayrımı modelleri kullanılır.\n\nHız; taşıyüzer Doppler ile, ardışık konumların zamana bölünmesiyle veya birleşik sensörlerle türetilebilir; düşük hızda Android ve iOS katmanları arasında davranış farkı görülebilir.\n\nYön / rotanın anlamlı olması için genelde hareket gerekir; durağanken birçok alıcı anlamlı bir rotayı raporlamaz. Bu yüzden gösterge panelinde yön alanı hareket edene kadar “—” görünebilir.';
+  String get learnDopBody =>
+      'DOP (dilution of precision), uyduların gökyüzündeki dağılımının ölçüm hatalarını ne kadar büyüttüğünü gösterir. Düşük değer daha iyidir.\n\n• 2’nin altı: mükemmel\n• 2–5: iyi\n• 5–10: orta\n• 10’un üstü: zayıf\n\nUzaklık ölçümlerindeki hata 3 metre, DOP 2 ise konumda yaklaşık 6 metre hata beklenir. HDOP yatay konumu, VDOP yüksekliği, PDOP ise ikisini birlikte ifade eder.\n\nGökyüzüne yayılmış uydular düşük DOP sağlar. Örneğin dar bir sokakta olduğu gibi tek yönde toplanmış uydular DOP’u yükseltir. İrtifa genellikle yatay konumdan daha az doğrudur, çünkü kullanılabilen uyduların tümü üstünüzdedir, altınızda hiç uydu yoktur.';
 
   @override
-  String get learnSec6Title => 'Naviscope cihazınızda ne gösterir?';
+  String get learnMultipathTitle => 'Çok yollu yayılım: yansıyan sinyaller';
 
   @override
-  String get learnSec6Body =>
-      'Naviscope canlı konumu ve desteklenen Android sürümlerinde işletim sisteminden uydu durumunu okur. Doğruluk, CN0, azimut/yükseliş, sabitlemede kullanım gibi alanlar telefon modelinize, Android sürümünüze, yonga üreticisi yazılımına ve verilen izinlere bağlıdır.\n\nAndroid’de genellikle zengin uydu telemetrisi için tam (hassas) konum izni gerekir. Yalnızca yaklaşık konum verildiğinde haritada konum gelmeye devam edebilirken uydu görünümleri kısıtlanabilir veya devre dışı kalabilir.\n\nApple’ın herkese açık iOS API’leri CoreLocation üzerinden konum, irtifa, hız ve rota sağlar; Android’deki GnssStatus ile aynı düzeyde uydudan uydya gökyüzü grafiği sunmaz. Bu bir platform politikası ve API sınırlamasıdır; tek bir uygulama bunu aşamaz.';
+  String get learnMultipathBody =>
+      'Sinyaller binalardan, araçlardan, sudan ve kayalıklardan yansır. Yansıyan sinyal doğrudan gelenden daha uzun yol aldığı için uydu olduğundan daha uzakta görünür. Buna çok yollu yayılım (multipath) denir.\n\nYüksek binaların arasında, birçok uydunun sinyali güçlü olsa bile konumun sokağın karşısına sıçramasının başlıca nedeni budur. Bazen doğrudan yol tamamen kapanır ve telefon yalnızca yansımayı alır.\n\nBirkaç metre yer değiştirmek, duvarlardan uzaklaşmak veya sokağın daha açık tarafına geçmek çoğu zaman işe yarar. Hareket hâlindeyken yansımalar hızla değişir ve telefon bunları daha kolay ayıklar.';
+
+  @override
+  String get learnDualTitle => 'Çift frekans';
+
+  @override
+  String get learnDualBody =>
+      'Yeni telefonların birçoğu aynı uydudan iki sinyal alabilir: 1575 MHz civarındaki L1 (Galileo’da E1) ve 1176 MHz civarındaki L5 (Galileo’da E5a).\n\nBunun iki yararı vardır:\n\n• Atmosferin üst katmanı olan iyonosfer sinyalleri geciktirir. Gecikme frekansa bağlı olduğundan iki frekans karşılaştırılarak büyük ölçüde giderilir.\n• L5 sinyallerinde yansımalar doğrudan sinyalden daha kolay ayırt edilir. Bu, özellikle şehirlerde fark yaratır.\n\nTelefonunuz frekans bilgisini bildiriyorsa uydu listesinde her uydunun yanında bandı görünür. Bu durumda aynı uydu, her bant için bir kez olmak üzere listede iki kez yer alabilir.';
+
+  @override
+  String get learnNumbersTitle => 'Doğruluk, irtifa, hız ve yön';
+
+  @override
+  String get learnNumbersBody =>
+      '• Yatay doğruluk bir yarıçaptır. Telefon, %68 olasılıkla bu çemberin içinde olduğunuzu tahmin eder. Yani yaklaşık üç ölçümden birinde çemberin dışında olabilirsiniz.\n• İrtifa, deniz seviyesinden değil, Dünya’nın düzgün bir modeli olan WGS84 elipsoidinden yüksekliktir. İkisi arasındaki fark 100 metreyi bulabilir. Türkiye’de gösterilen değer, deniz seviyesine göre yükseklikten genellikle 20–40 metre fazladır.\n• Hız çoğunlukla sinyallerdeki Doppler kaymasından hesaplanır ve çoğu zaman konumun kendisinden daha hassastır.\n• Yön, hareket ettiğiniz doğrultudur. Dururken böyle bir doğrultu olmadığı için boş görünebilir veya pusuladan alınabilir.';
+
+  @override
+  String get learnTipsTitle => 'Daha iyi konum için ipuçları';
+
+  @override
+  String get learnTipsBody =>
+      '• Açık havaya çıkın; yüksek binalardan ve sık ağaçlardan uzaklaşın.\n• Başlangıçta telefonu bir iki dakika hareket ettirmeden bekletin.\n• Telefonu üst kenarı veya ekranı gökyüzüne bakacak şekilde tutun, kenarlarını elinizle kapatmayın.\n• Metal veya mıknatıslı kılıfları çıkarın.\n• Araçta telefonu ön cama yakın yerleştirin. Isı yansıtan bazı camlar sinyali engeller.\n• Konum güncellemelerini kısıtlayabildiği için pil tasarrufunu kapatın.\n• Naviscope’a kesin konum izni verin.\n• Yola çıkmadan önce bir kez internete bağlanın; telefon güncel uydu verilerini indirebilsin.';
+
+  @override
+  String get learnIndoorTitle => 'Kapalı alanlar ve yalnızca Wi-Fi’lı cihazlar';
+
+  @override
+  String get learnIndoorBody =>
+      'Uydu sinyalleri yere ulaştığında son derece zayıftır, arka plandaki radyo gürültüsünden bile zayıf. Çatı, beton, metal ve kaplamalı camlar bu sinyalleri neredeyse tamamen engeller.\n\nBu yüzden telefon, kapalı alanlarda konumunu çevredeki Wi-Fi ağlarından ve baz istasyonlarından tahmin eder. Wi-Fi ile doğruluk genellikle onlarca metre, baz istasyonlarıyla yüzlerce metre, hatta kilometrelerce olabilir. Gösterilecek uydu olmaz; irtifa ve hız bilgisi de çoğu zaman gelmez.\n\nBazı tabletlerde uydu alıcısı hiç yoktur ve konum her zaman bu yolla bulunur. Cihazınızın neleri desteklediğini “Cihaz ve özellikler” ekranında görebilirsiniz.';
 
   @override
   String get learnDisclaimer =>
-      'Yalnızca eğitim özeti. Hayat güvenliği için navigasyon kararlarında Naviscope kullanmayın.';
+      'Yalnızca bilgi amaçlıdır. Can güvenliğini ilgilendiren durumlarda yön bulmak için Naviscope’a güvenmeyin.';
 }

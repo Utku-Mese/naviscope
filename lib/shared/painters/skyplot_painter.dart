@@ -6,6 +6,14 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../domain/models/satellite_info.dart';
 
+/// Position of an azimuth and elevation on a sky plot, relative to its centre:
+/// the zenith is in the middle, the horizon on the rim, north up, east right.
+Offset skyplotOffset(double azimuth, double elevation, double radius) {
+  final distance = (90 - elevation) / 90 * radius;
+  final angle = azimuth * math.pi / 180;
+  return Offset(distance * math.sin(angle), -distance * math.cos(angle));
+}
+
 class SkyplotPainter extends CustomPainter {
   final List<SatelliteInfo> satellites;
   final double elevationMask;
@@ -62,18 +70,18 @@ class SkyplotPainter extends CustomPainter {
 
     final textStyle = AppTypography.monoSmall.copyWith(
       color: AppColors.textTertiary,
-      fontSize: 9,
+      fontSize: 10,
     );
     _drawText(
         canvas,
         ringLabel30,
-        center.translate(0, -(radius * (90 - 60) / 90) + 2),
+        center.translate(0, -(radius * (90 - 30) / 90) + 2),
         textStyle,
         Alignment.bottomCenter);
     _drawText(
         canvas,
         ringLabel60,
-        center.translate(0, -(radius * (90 - 30) / 90) + 2),
+        center.translate(0, -(radius * (90 - 60) / 90) + 2),
         textStyle,
         Alignment.bottomCenter);
 
@@ -90,22 +98,18 @@ class SkyplotPainter extends CustomPainter {
 
   void _drawCardinals(Canvas canvas, Offset center, double radius) {
     final labels = <String, double>{
-      cardinalNorth: 270.0,
-      cardinalEast: 0.0,
-      cardinalSouth: 90.0,
-      cardinalWest: 180.0,
+      cardinalNorth: 0.0,
+      cardinalEast: 90.0,
+      cardinalSouth: 180.0,
+      cardinalWest: 270.0,
     };
     final labelStyle = AppTypography.fieldLabel.copyWith(
       color: AppColors.textSecondary,
-      fontSize: 10,
+      fontSize: 12,
     );
 
     for (final entry in labels.entries) {
-      final angle = entry.value * math.pi / 180;
-      final pos = center.translate(
-        (radius + 14) * math.sin(angle),
-        -(radius + 14) * math.cos(angle),
-      );
+      final pos = center + skyplotOffset(entry.value, 0, radius + 14);
       _drawText(canvas, entry.key, pos, labelStyle, Alignment.center);
     }
   }
@@ -125,18 +129,17 @@ class SkyplotPainter extends CustomPainter {
         canvas.drawCircle(pos, dotRadius + 5, glowPaint);
       }
 
-      final fillPaint = Paint()
-        ..color = isAboveMask
-            ? (isUsed ? color : color.withValues(alpha: 0.45))
-            : color.withValues(alpha: 0.2)
-        ..style = isUsed ? PaintingStyle.fill : PaintingStyle.stroke;
       final strokePaint = Paint()
         ..color = isAboveMask ? color : color.withValues(alpha: 0.2)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5;
 
       if (isUsed) {
-        canvas.drawCircle(pos, dotRadius, fillPaint);
+        canvas.drawCircle(
+          pos,
+          dotRadius,
+          Paint()..color = isAboveMask ? color : color.withValues(alpha: 0.2),
+        );
       } else {
         canvas.drawCircle(
             pos, dotRadius, Paint()..color = color.withValues(alpha: 0.12)
@@ -146,8 +149,10 @@ class SkyplotPainter extends CustomPainter {
 
       if (sat.cn0DbHz > 25 || isUsed) {
         final labelStyle = AppTypography.monoSmall.copyWith(
-          color: isUsed ? color : color.withValues(alpha: 0.6),
-          fontSize: 8,
+          color: color.withValues(
+            alpha: isAboveMask ? (isUsed ? 1 : 0.7) : 0.3,
+          ),
+          fontSize: 10,
           fontWeight: isUsed ? FontWeight.w600 : FontWeight.w400,
         );
         _drawText(
@@ -162,12 +167,8 @@ class SkyplotPainter extends CustomPainter {
   }
 
   Offset _satellitePosition(Offset center, double radius, SatelliteInfo sat) {
-    final plotRadius = (90 - sat.elevationDegrees) / 90 * radius;
-    final azRad = sat.azimuthDegrees * math.pi / 180;
-    return center.translate(
-      plotRadius * math.sin(azRad),
-      -plotRadius * math.cos(azRad),
-    );
+    return center +
+        skyplotOffset(sat.azimuthDegrees, sat.elevationDegrees, radius);
   }
 
   void _drawText(Canvas canvas, String text, Offset position,

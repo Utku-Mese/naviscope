@@ -39,7 +39,8 @@ class AppTheme {
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarBrightness: Brightness.dark,
           statusBarIconBrightness: Brightness.light,
-          systemNavigationBarColor: AppColors.background,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarContrastEnforced: false,
           systemNavigationBarIconBrightness: Brightness.light,
         ),
         titleTextStyle: AppTypography.screenTitle,
@@ -113,6 +114,25 @@ class AppTheme {
           textStyle: AppTypography.body,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        ),
+      ),
+      listTileTheme: const ListTileThemeData(
+        iconColor: AppColors.accentCyan,
+        titleTextStyle: AppTypography.body,
+        subtitleTextStyle: AppTypography.caption,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.surface,
+        labelStyle: AppTypography.bodySecondary,
+        errorMaxLines: 3,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.borderActive),
         ),
       ),
       snackBarTheme: SnackBarThemeData(

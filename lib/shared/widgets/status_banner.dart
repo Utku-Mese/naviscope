@@ -9,11 +9,13 @@ enum BannerStatus { live, searching, denied, error, unsupported }
 class StatusBanner extends StatelessWidget {
   final BannerStatus status;
   final String? customMessage;
+  final IconData? icon;
 
   const StatusBanner({
     super.key,
     required this.status,
     this.customMessage,
+    this.icon,
   });
 
   @override
@@ -22,7 +24,7 @@ class StatusBanner extends StatelessWidget {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 200),
       child: Container(
-        key: ValueKey(status),
+        key: ValueKey((status, customMessage)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: _bgColor.withValues(alpha: 0.12),
@@ -32,11 +34,13 @@ class StatusBanner extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(_icon, size: 14, color: _bgColor),
+            Icon(icon ?? _icon, size: 14, color: _bgColor),
             const SizedBox(width: 8),
-            Text(
-              customMessage ?? _defaultMessage(l10n),
-              style: AppTypography.badge.copyWith(color: _bgColor),
+            Flexible(
+              child: Text(
+                customMessage ?? _defaultMessage(l10n),
+                style: AppTypography.badge.copyWith(color: _bgColor),
+              ),
             ),
           ],
         ),
