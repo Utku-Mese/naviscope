@@ -71,6 +71,16 @@ class GnssSnapshot {
     return result;
   }
 
+  /// Average CN0 of everything received, whether it is part of a fix or not.
+  double? get averageVisibleCn0 {
+    final heard = [
+      for (final s in satellites)
+        if (s.hasCn0) s.cn0DbHz,
+    ];
+    if (heard.isEmpty) return null;
+    return heard.reduce((a, b) => a + b) / heard.length;
+  }
+
   /// Average CN0 of satellites used in fix.
   double? get averageCn0 {
     final used = satellites.where((s) => s.usedInFix && s.hasCn0).toList();

@@ -10,7 +10,7 @@ import '../../features/permission/permission_view.dart';
 import '../../state/providers.dart';
 import 'state_view.dart';
 
-/// Shown instead of live data while there is none: what stands in the way and
+/// Shown instead of data that needs a position while there is none: what stands in the way and
 /// a button that helps, or that the search is still running.
 class TelemetryStateView extends ConsumerWidget {
   const TelemetryStateView({super.key});
@@ -19,6 +19,7 @@ class TelemetryStateView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final telemetry = ref.watch(telemetryStreamProvider);
+    final gnss = telemetry.valueOrNull?.gnss;
 
     return switch (ref.watch(telemetryIssueProvider)) {
       TelemetryIssue.permissionDenied => PermissionView(
@@ -38,7 +39,13 @@ class TelemetryStateView extends ConsumerWidget {
           context,
           onRetry: () => ref.invalidate(telemetryStreamProvider),
         ),
-      null => StateView.searching(context),
+      null => StateView.searching(
+          context,
+          note: gnss == null || gnss.satellites.isEmpty
+              ? null
+              : l10n.satellitesUsedOfVisible(
+                  gnss.satellitesUsedInFix, gnss.satellitesVisible),
+        ),
     };
   }
 }
@@ -61,9 +68,15 @@ class LocationOffView extends ConsumerWidget {
   }
 }
 
-/// The latest frame, or null while an issue makes it meaningless.
+/// The latest frame, or null while an issue makes it meaningless. It may have
+/// satellites but no position yet.
 final usableFrameProvider = Provider.autoDispose(
   (ref) => ref.watch(telemetryIssueProvider) == null
       ? ref.watch(latestFrameProvider)
       : null,
+);
+
+/// The latest position, or null while there is none.
+final usableLocationProvider = Provider.autoDispose(
+  (ref) => ref.watch(usableFrameProvider)?.location,
 );

@@ -50,10 +50,11 @@ class _SpeedometerState extends ConsumerState<_Speedometer> {
   }
 
   void _addFrame(TelemetryFrame? frame) {
-    final speed = frame?.location.speed;
+    final location = frame?.location;
+    final speed = location?.speed;
     // A remembered fix can carry the speed of an earlier trip.
     if (speed == null || ref.read(fixStatusProvider).isStale) return;
-    _stats.add(speed, frame!.location.timestamp);
+    _stats.add(speed, location!.timestamp);
   }
 
   @override
@@ -61,16 +62,16 @@ class _SpeedometerState extends ConsumerState<_Speedometer> {
     final l10n = AppLocalizations.of(context)!;
     final isStale = ref.watch(fixStatusProvider.select((s) => s.isStale));
     final formatter = ref.watch(unitFormatterProvider);
-    final frame = ref.watch(usableFrameProvider);
+    final location = ref.watch(usableLocationProvider);
 
-    if (frame == null) {
+    if (location == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.speedometerTitle)),
         body: const TelemetryStateView(),
       );
     }
 
-    final speed = isStale ? null : frame.location.speed;
+    final speed = isStale ? null : location.speed;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.speedometerTitle),

@@ -4,6 +4,7 @@ import 'package:naviscope/domain/enums/gnss_fix_type.dart';
 import 'package:naviscope/domain/models/gnss_snapshot.dart';
 import 'package:naviscope/domain/models/satellite_info.dart';
 import 'package:naviscope/domain/models/telemetry_frame.dart';
+import 'package:naviscope/domain/models/track_point.dart';
 
 Map<String, dynamic> satellite(int svid, {bool used = true, double mhz = 1575.42}) => {
       'svid': svid,
@@ -44,12 +45,12 @@ void main() {
         'timestamp': time.millisecondsSinceEpoch,
       },
     });
-    expect(frame.location.timestamp, time);
-    expect(frame.location.timestamp.isUtc, isTrue);
-    expect(frame.location.longitude, 29.0);
-    expect(frame.location.altitudeMsl, 83.0);
-    expect(frame.location.speedKmh, closeTo(9, 1e-9));
-    expect(frame.location.source, LocationSource.gnss);
+    expect(frame.location!.timestamp, time);
+    expect(frame.location!.timestamp.isUtc, isTrue);
+    expect(frame.location!.longitude, 29.0);
+    expect(frame.location!.altitudeMsl, 83.0);
+    expect(frame.location!.speedKmh, closeTo(9, 1e-9));
+    expect(frame.location!.source, LocationSource.gnss);
     expect(frame.locationAge, const Duration(milliseconds: 250));
     expect(frame.isPositionStale, isFalse);
     expect(frame.gnss!.fixType, GnssFixType.fix3D);
@@ -62,10 +63,40 @@ void main() {
           {'speed': -1.0, 'altitude': double.nan, 'ageMs': 60000}),
     });
     expect(frame.gnss, isNull);
-    expect(frame.location.speed, isNull);
-    expect(frame.location.altitude, isNull);
-    expect(frame.location.heading, isNull);
+    expect(frame.location!.speed, isNull);
+    expect(frame.location!.altitude, isNull);
+    expect(frame.location!.heading, isNull);
     expect(frame.isPositionStale, isTrue);
+  });
+
+  test('satellites are kept while there is no position', () {
+    for (final map in [
+      {'location': null},
+      <String, dynamic>{},
+    ]) {
+      final frame = TelemetryFrame.fromMap({
+        ...map,
+        'gnss': {
+          'satellites': [satellite(1, used: false), satellite(2, used: false)],
+          'fixType': 'searching',
+        },
+      });
+      expect(frame.location, isNull);
+      expect(frame.locationAge, isNull);
+      expect(frame.isPositionStale, isFalse);
+      expect(frame.gnss!.satellitesVisible, 2);
+      expect(frame.gnss!.averageVisibleCn0, 40);
+      expect(frame.gnss!.averageCn0, isNull, reason: 'none is in use');
+      expect(frame.gnss!.dop, isNull);
+      expect(frame.gnss!.qualityScore, 0);
+      expect(TrackPoint.fromFrame(frame), isNull);
+    }
+  });
+
+  test('a frame can say that satellites are gone, too', () {
+    final frame = TelemetryFrame.fromMap({'location': null, 'gnss': null});
+    expect(frame.location, isNull);
+    expect(frame.gnss, isNull);
   });
 
   test('an unusable position is rejected', () {

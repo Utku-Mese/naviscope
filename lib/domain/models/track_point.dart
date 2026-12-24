@@ -49,7 +49,9 @@ class TrackPoint {
   /// Returns null when the frame has no valid, current position.
   static TrackPoint? fromFrame(TelemetryFrame frame) {
     final loc = frame.location;
-    if (frame.isPositionStale || !_isValidPosition(loc)) return null;
+    if (loc == null || frame.isPositionStale || !_isValidPosition(loc)) {
+      return null;
+    }
     final gnss = frame.gnss;
     return TrackPoint(
       time: loc.timestamp.toUtc(),

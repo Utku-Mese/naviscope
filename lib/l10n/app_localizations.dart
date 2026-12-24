@@ -1679,7 +1679,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutPrivacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Naviscope has no accounts, ads or analytics. Your location, satellite data and recordings are processed and stored only on this device, unless you share them yourself.\n\nThere is one exception. The map downloads its images from OpenStreetMap, so when you open the map, OpenStreetMap’s servers receive your IP address and the map area you are viewing.'**
+  /// **'Naviscope has no accounts, ads or analytics. Your location, satellite data and recordings are processed and stored only on this device, unless you share them yourself.\n\nThere is one exception. The map downloads its images from OpenStreetMap, so when you open the map, OpenStreetMap’s servers receive your IP address and the map area you are viewing. Downloaded images are kept in the app’s cache for a while, so that they are not requested again.'**
   String get aboutPrivacyBody;
 
   /// No description provided for @aboutPrivacyPolicy.

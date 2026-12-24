@@ -277,7 +277,7 @@
   "@aboutVersion": {"placeholders": {"version": {"type": "String"}}},
   "aboutDescription": "Naviscope, telefonunuzun uydu alıcısını okunaklı bir göstergeye dönüştürür: konum, hız, doğruluk ve görünen tüm uydular, canlı olarak.",
   "aboutPrivacyTitle": "Konumunuz bu cihazda kalır",
-  "aboutPrivacyBody": "Naviscope’ta hesap, reklam ve analiz aracı yoktur. Konumunuz, uydu verileri ve kayıtlarınız, siz paylaşmadıkça yalnızca bu cihazda işlenir ve saklanır.\n\nTek bir istisna var: Harita, görüntülerini OpenStreetMap’ten indirir. Bu nedenle haritayı açtığınızda OpenStreetMap sunucularına IP adresiniz ve baktığınız harita bölgesi iletilir.",
+  "aboutPrivacyBody": "Naviscope’ta hesap, reklam ve analiz aracı yoktur. Konumunuz, uydu verileri ve kayıtlarınız, siz paylaşmadıkça yalnızca bu cihazda işlenir ve saklanır.\n\nTek bir istisna var: Harita, görüntülerini OpenStreetMap’ten indirir. Bu nedenle haritayı açtığınızda OpenStreetMap sunucularına IP adresiniz ve baktığınız harita bölgesi iletilir. İndirilen görüntüler, yeniden istenmemesi için bir süre uygulamanın önbelleğinde tutulur.",
   "aboutPrivacyPolicy": "Gizlilik politikası",
   "aboutMapData": "Harita verileri © OpenStreetMap contributors",
   "aboutLicences": "Açık kaynak lisansları",

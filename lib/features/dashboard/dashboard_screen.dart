@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:naviscope/l10n/app_localizations.dart';
 
@@ -27,6 +28,7 @@ import '../permission/location_access.dart';
 import '../sessions/widgets/recording_button.dart';
 import '../settings/settings_notifier.dart';
 import '../settings/unit_formatter.dart';
+import '../tools/geo/coordinate_format.dart';
 import 'widgets/fix_quality_badge.dart';
 import 'widgets/hero_position_card.dart';
 import 'widgets/metric_grid.dart';
@@ -39,7 +41,9 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final frame = ref.watch(usableFrameProvider);
-    final fixStatus = ref.watch(fixStatusProvider);
+    final hasSatellites = frame?.gnss?.satellites.isNotEmpty ?? false;
+    final isLive = frame?.location != null &&
+        !ref.watch(fixStatusProvider.select((s) => s.isStale));
 
     return Scaffold(
       appBar: AppBar(
@@ -51,15 +55,15 @@ class DashboardScreen extends ConsumerWidget {
               const SizedBox(width: 10),
               if (frame != null)
                 LiveIndicator(
-                  isLive: !fixStatus.isStale,
-                  label: fixStatus.isStale ? l10n.staleLabel : null,
+                  isLive: isLive,
+                  label: isLive ? null : l10n.staleLabel,
                 ),
             ],
           ),
         ),
         actions: const [RecordingButton(), SizedBox(width: 8)],
       ),
-      body: frame != null
+      body: frame != null && (frame.location != null || hasSatellites)
           ? _LiveDashboard(frame: frame)
           : const TelemetryStateView(),
     );
@@ -84,8 +88,7 @@ class _LiveDashboard extends ConsumerWidget {
 
     final location = frame.location;
     final gnss = frame.gnss;
-    final isLive = !fixStatus.isStale;
-    final altitude = formatter.altitude(location.bestAltitude);
+    final isLive = location != null && !fixStatus.isStale;
 
     return ListView(
       padding: pagePadding(context),
@@ -99,7 +102,8 @@ class _LiveDashboard extends ConsumerWidget {
             if (gnss != null)
               FixQualityBadge(
                 fixType: isLive ? gnss.fixType : GnssFixType.searching,
-                qualityScore: isLive ? gnss.qualityScore : null,
+                qualityScore:
+                    isLive && gnss.fixType.hasFix ? gnss.qualityScore : null,
               ),
           ],
         ),
@@ -108,31 +112,13 @@ class _LiveDashboard extends ConsumerWidget {
           const _PreciseLocationCard(),
           const SizedBox(height: 10),
         ],
-        HeroPositionCard(
-          latitude: location.latitude,
-          longitude: location.longitude,
-          format: coordinateFormat,
-          isLive: isLive,
-        ),
-        const SizedBox(height: 10),
-        StatCard(
-          label: l10n.dashAltitude,
-          value: altitude.value,
-          unit: altitude.isMissing ? null : altitude.unit,
-          isLive: isLive && !altitude.isMissing,
-          subLabel: altitude.isMissing
-              ? null
-              : location.altitudeMsl != null
-                  ? l10n.dashAltitudeMslNote
-                  : l10n.dashAltitudeNote,
-        ),
-        const SizedBox(height: 10),
-        MetricGrid(location: location, formatter: formatter, isLive: isLive),
-        const SizedBox(height: 10),
-        _FixTimeCard(location: location, status: fixStatus),
+        if (location == null)
+          const _WaitingForPositionCard()
+        else
+          ..._position(l10n, location, fixStatus, formatter, coordinateFormat),
         if (gnss != null && gnss.satellites.isNotEmpty) ...[
           const SizedBox(height: 10),
-          SatelliteSummaryStrip(gnss: gnss),
+          SatelliteSummaryStrip(gnss: gnss, hasCurrentFix: isLive),
           const SizedBox(height: 10),
           ConstellationDonut(gnss: gnss),
         ] else if (caps?.gnssLevel.isIosLimited == true) ...[
@@ -146,19 +132,54 @@ class _LiveDashboard extends ConsumerWidget {
     );
   }
 
+  List<Widget> _position(
+    AppLocalizations l10n,
+    LocationSample location,
+    FixStatus status,
+    UnitFormatter formatter,
+    CoordinateFormat coordinateFormat,
+  ) {
+    final isLive = !status.isStale;
+    final altitude = formatter.altitude(location.bestAltitude);
+    return [
+      HeroPositionCard(
+        latitude: location.latitude,
+        longitude: location.longitude,
+        format: coordinateFormat,
+        isLive: isLive,
+      ),
+      const SizedBox(height: 10),
+      StatCard(
+        label: l10n.dashAltitude,
+        value: altitude.value,
+        unit: altitude.isMissing ? null : altitude.unit,
+        isLive: isLive && !altitude.isMissing,
+        subLabel: altitude.isMissing
+            ? null
+            : location.altitudeMsl != null
+                ? l10n.dashAltitudeMslNote
+                : l10n.dashAltitudeNote,
+      ),
+      const SizedBox(height: 10),
+      MetricGrid(location: location, formatter: formatter, isLive: isLive),
+      const SizedBox(height: 10),
+      _FixTimeCard(location: location, status: status),
+    ];
+  }
+
   Widget _statusBanner(
     AppLocalizations l10n,
     GnssCapabilityLevel? level,
     FixStatus status,
   ) {
-    if (status.isStale) {
+    if (frame.location != null && status.isStale) {
       return StatusBanner(
         status: BannerStatus.denied,
         customMessage: l10n.statusStale,
         icon: Icons.history,
       );
     }
-    if (frame.gnss?.fixType.hasFix ?? false) {
+    if (frame.location != null && (frame.gnss?.fixType.hasFix ?? false)) {
       return const StatusBanner(status: BannerStatus.live);
     }
     if (level == GnssCapabilityLevel.unavailable) {
@@ -180,16 +201,16 @@ class _LiveDashboard extends ConsumerWidget {
 
     final accuracy = [
       for (final f in history)
-        if (f.location.horizontalAccuracy != null)
-          formatter.lengthValue(f.location.horizontalAccuracy!),
+        if (f.location?.horizontalAccuracy != null)
+          formatter.lengthValue(f.location!.horizontalAccuracy!),
     ];
     final speed = [
       for (final f in history)
-        if (f.location.speed != null) formatter.speedValue(f.location.speed!),
+        if (f.location?.speed != null) formatter.speedValue(f.location!.speed!),
     ];
     final cn0 = [
       for (final f in history)
-        if (f.gnss?.averageCn0 != null) f.gnss!.averageCn0!,
+        if (f.gnss?.averageVisibleCn0 case final double cn0) cn0,
     ];
 
     return [
@@ -255,6 +276,32 @@ class _PreciseLocationCard extends ConsumerWidget {
             onPressed:
                 ref.read(locationAccessProvider.notifier).requestPrecise,
             child: Text(l10n.statePreciseAction),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Takes the place of all position values until there is a position. The
+/// satellites below it are live already.
+class _WaitingForPositionCard extends StatelessWidget {
+  const _WaitingForPositionCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.stateSearchingTitle, style: AppTypography.screenTitle),
+          const SizedBox(height: 6),
+          Text(l10n.stateSearchingBody, style: AppTypography.bodySecondary),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => context.push('/learn'),
+            child: Text(l10n.stateSearchingAction),
           ),
         ],
       ),

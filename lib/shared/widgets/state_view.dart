@@ -40,13 +40,14 @@ class StateView extends StatelessWidget {
   });
 
   /// No position has arrived yet.
-  factory StateView.searching(BuildContext context) {
+  factory StateView.searching(BuildContext context, {String? note}) {
     final l10n = AppLocalizations.of(context)!;
     return StateView(
       icon: Icons.gps_not_fixed,
       isBusy: true,
       title: l10n.stateSearchingTitle,
       message: l10n.stateSearchingBody,
+      note: note,
       actionLabel: l10n.stateSearchingAction,
       onAction: () => context.push('/learn'),
     );

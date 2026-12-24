@@ -15,6 +15,7 @@ import 'package:naviscope/l10n/app_localizations.dart';
 import 'package:naviscope/l10n/app_localizations_en.dart';
 import 'package:naviscope/l10n/app_localizations_tr.dart';
 import 'package:naviscope/shared/open_link.dart';
+import 'package:naviscope/shared/widgets/osm_tile_layer.dart';
 import 'package:naviscope/state/providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -76,6 +77,7 @@ class AppHarness {
             .overrideWithValue((text) async => harness.sharedTexts.add(text)),
         wakelockProvider.overrideWithValue(({required enable}) async =>
             harness.wakelockCalls.add(enable)),
+        tileProviderFactoryProvider.overrideWithValue(OfflineTiles.new),
         // Real file access never completes in widget tests.
         sessionStoreProvider.overrideWithValue(MemoryStore({})),
         recordingProvider.overrideWith(

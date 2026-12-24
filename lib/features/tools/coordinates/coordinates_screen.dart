@@ -86,7 +86,7 @@ class _CurrentPosition extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final location = ref.watch(usableFrameProvider)?.location;
+    final location = ref.watch(usableLocationProvider);
     if (location == null) return const TelemetryStateView();
     return ListView(
       padding: pagePadding(context, top: 0),

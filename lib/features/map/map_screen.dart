@@ -9,11 +9,11 @@ import 'package:naviscope/l10n/app_localizations.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../domain/models/location_sample.dart';
-import '../../domain/models/telemetry_frame.dart';
 import '../../l10n/extensions/direction_l10n.dart';
 import '../../shared/age_text.dart';
 import '../../shared/altitude.dart';
 import '../../shared/fix_status.dart';
+import '../../shared/widgets/osm_tile_layer.dart';
 import '../../shared/widgets/smooth_rotation.dart';
 import '../../shared/widgets/telemetry_state_view.dart';
 import '../../state/providers.dart';
@@ -91,21 +91,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final frame = ref.watch(usableFrameProvider);
+    final location = ref.watch(usableLocationProvider);
 
     ref.listen(telemetryStreamProvider, (_, next) {
       final location = next.valueOrNull?.location;
       if (location != null && _isFollowing && _isVisible) _moveTo(location);
     });
 
-    if (frame == null) {
+    if (location == null) {
+      // The map is taken down; the controller must wait for the next one.
+      _isMapReady = false;
       return Scaffold(
         appBar: AppBar(title: Text(l10n.mapTitle)),
         body: const TelemetryStateView(),
       );
     }
 
-    final location = frame.location;
     final insets = MediaQuery.paddingOf(context);
 
     return Scaffold(
@@ -127,7 +128,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             right: insets.right + 12,
             child: Column(
               children: [
-                SizedBox(width: 560, child: _MapHud(frame: frame)),
+                SizedBox(width: 560, child: _MapHud(location: location)),
                 if (_tilesFailed) ...[
                   const SizedBox(height: 8),
                   _TilesFailedNotice(onRetry: _retryTiles),
@@ -186,16 +187,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         },
       ),
       children: [
-        TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          // Sent as the User-Agent, as the OpenStreetMap tile policy requires.
-          userAgentPackageName: 'com.naviscope.naviscope',
-          maxNativeZoom: 19,
-          tileBuilder: TrackMap.darkTileBuilder,
-          reset: _reloadTiles.stream,
-          evictErrorTileStrategy: EvictErrorTileStrategy.notVisible,
-          errorTileCallback: (_, __, ___) => _onTileError(),
-        ),
+        OsmTileLayer(reset: _reloadTiles.stream, onError: _onTileError),
         if (location.horizontalAccuracy != null)
           CircleLayer(
             circles: [
@@ -279,9 +271,9 @@ class _PositionMarker extends ConsumerWidget {
 }
 
 class _MapHud extends ConsumerWidget {
-  final TelemetryFrame frame;
+  final LocationSample location;
 
-  const _MapHud({required this.frame});
+  const _MapHud({required this.location});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -290,7 +282,6 @@ class _MapHud extends ConsumerWidget {
     final format =
         ref.watch(settingsProvider.select((s) => s.coordinateFormat));
     final status = ref.watch(fixStatusProvider);
-    final location = frame.location;
     final heading = location.heading;
 
     final position =

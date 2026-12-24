@@ -29,7 +29,8 @@ import io.flutter.plugin.common.MethodChannel.Result
  *   - EventChannel:  naviscope/telemetry_stream  (live TelemetryFrame stream)
  *
  * The event channel carries two kinds of maps:
- *   - frames, matching TelemetryFrame.fromMap() on the Dart side
+ *   - frames, matching TelemetryFrame.fromMap() on the Dart side; "location"
+ *     and "gnss" are each null while there is nothing to report
  *   - {"status": "ok" | "permissionDenied" | "locationDisabled" | "noProvider"}
  *
  * The receivers run only while Dart listens to the event channel. Everything
@@ -61,6 +62,9 @@ class GnssTelemetryPlugin : FlutterPlugin, MethodChannel.MethodCallHandler,
     // Latest data — merged on each update
     private var latestLocation: Location? = null
     private var latestGnssStatus: GnssStatus? = null
+
+    /** Whether the last reported status was "ok". */
+    private var isAvailable = false
 
     /** Geoid height above the WGS84 ellipsoid, from NMEA GGA sentences. */
     private var geoidSeparation: Double? = null
@@ -148,8 +152,9 @@ class GnssTelemetryPlugin : FlutterPlugin, MethodChannel.MethodCallHandler,
             registerGnssStatus(lm)
             registerNmea(lm)
         }
-        emitStatus()
-        emitFrame()
+        // Without a position there is nothing new to say before the first
+        // satellite status, which follows within a second.
+        if (emitStatus() && (latestLocation ?: lastKnownLocation()) != null) emitFrame()
     }
 
     private fun registerLocationUpdates(lm: LocationManager) {
@@ -190,9 +195,13 @@ class GnssTelemetryPlugin : FlutterPlugin, MethodChannel.MethodCallHandler,
 
         // These three have no default implementation before Android 11. Leaving
         // them out crashes with AbstractMethodError when location is toggled.
-        override fun onProviderEnabled(provider: String) = emitStatus()
+        override fun onProviderEnabled(provider: String) {
+            emitStatus()
+        }
 
-        override fun onProviderDisabled(provider: String) = emitStatus()
+        override fun onProviderDisabled(provider: String) {
+            emitStatus()
+        }
 
         @Deprecated("Deprecated in Java")
         override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {
@@ -209,6 +218,7 @@ class GnssTelemetryPlugin : FlutterPlugin, MethodChannel.MethodCallHandler,
 
             override fun onStopped() {
                 latestGnssStatus = null
+                emitFrame()
             }
         }
         try {
@@ -289,8 +299,9 @@ class GnssTelemetryPlugin : FlutterPlugin, MethodChannel.MethodCallHandler,
 
     // ── Emission ──────────────────────────────────────────────────────────────
 
-    private fun emitStatus() {
-        val sink = eventSink ?: return
+    /** Tells Dart whether data can arrive at all, and returns the same. */
+    private fun emitStatus(): Boolean {
+        val sink = eventSink ?: return false
         val lm = locationManager
         val status = when {
             !hasLocationPermission() -> "permissionDenied"
@@ -299,24 +310,29 @@ class GnssTelemetryPlugin : FlutterPlugin, MethodChannel.MethodCallHandler,
             registeredProviders.isEmpty() -> "noProvider"
             else -> "ok"
         }
-        if (status != "ok") {
+        isAvailable = status == "ok"
+        if (!isAvailable) {
             // Do not keep showing old values as live data.
             latestLocation = null
             latestGnssStatus = null
         }
         sink.success(mapOf("status" to status))
+        return isAvailable
     }
 
     private fun emitFrame() {
         val sink = eventSink ?: return
-        // Dart needs a position to build a frame. Until the first fix this is
-        // the last known one; "ageMs" tells how old it is.
+        // Callbacks can still arrive after location was switched off. On the
+        // Dart side a frame would clear the reason why there is no data.
+        if (!isAvailable && !emitStatus()) return
+        // Until the first fix this is the last known position; "ageMs" tells
+        // how old it is. There may be none at all, for example right after
+        // location was switched on. Satellites are reported regardless.
         val location = latestLocation
             ?: lastKnownLocation()?.also { latestLocation = it }
-            ?: return
         sink.success(
             mapOf(
-                "location" to buildLocationMap(location),
+                "location" to location?.let { buildLocationMap(it) },
                 "gnss" to latestGnssStatus?.let { buildGnssMap(it) }
             )
         )

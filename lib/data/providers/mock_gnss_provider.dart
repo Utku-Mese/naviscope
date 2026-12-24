@@ -68,12 +68,6 @@ class MockGnssProvider implements TelemetryRepository {
   }
 
   @override
-  Future<bool> hasPermission() async => true;
-
-  @override
-  Future<bool> requestPermission() async => true;
-
-  @override
   Future<void> startListening() async {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(milliseconds: 1000), (_) {

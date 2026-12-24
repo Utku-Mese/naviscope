@@ -8,6 +8,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../domain/geo_math.dart';
 import '../../../domain/models/track_point.dart';
 import '../../../shared/open_link.dart';
+import '../../../shared/widgets/osm_tile_layer.dart';
 
 /// Recorded track on the same dark OpenStreetMap tiles as the live map.
 class TrackMap extends StatelessWidget {
@@ -19,10 +20,6 @@ class TrackMap extends StatelessWidget {
     required this.segments,
     this.interactive = true,
   });
-
-  /// Replaces the network tiles in widget tests.
-  @visibleForTesting
-  static TileProvider? debugTileProvider;
 
   static LatLng _latLng(TrackPoint p) => LatLng(p.latitude, p.longitude);
 
@@ -61,13 +58,7 @@ class TrackMap extends StatelessWidget {
             ),
           ),
           children: [
-            TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'com.naviscope.naviscope',
-              maxNativeZoom: 19,
-              tileProvider: debugTileProvider,
-              tileBuilder: darkTileBuilder,
-            ),
+            const OsmTileLayer(),
             PolylineLayer(
               simplificationTolerance: 0.1,
               polylines: [
@@ -102,20 +93,6 @@ class TrackMap extends StatelessWidget {
         borderColor: AppColors.background,
         borderStrokeWidth: 2.5,
       );
-
-  /// Inverts the light map images to match the dark interface.
-  static Widget darkTileBuilder(
-      BuildContext context, Widget tileWidget, TileImage tile) {
-    return ColorFiltered(
-      colorFilter: const ColorFilter.matrix([
-        -0.2126, -0.7152, -0.0722, 0, 255, //
-        -0.2126, -0.7152, -0.0722, 0, 255, //
-        -0.2126, -0.7152, -0.0722, 0, 255, //
-        0, 0, 0, 1, 0,
-      ]),
-      child: tileWidget,
-    );
-  }
 }
 
 /// Credit required by the OpenStreetMap licence; opens the copyright page.

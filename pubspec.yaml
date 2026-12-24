@@ -24,8 +24,8 @@ dependencies:
   flutter_compass: ^0.8.1
 
   # Map
-  flutter_map: ^7.0.2
-  latlong2: ^0.9.1
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
   # Charts
   fl_chart: ^0.70.2

@@ -58,23 +58,6 @@ class IosLocationProvider implements TelemetryRepository {
   }
 
   @override
-  Future<bool> hasPermission() async {
-    final permission = await Geolocator.checkPermission();
-    return permission == LocationPermission.always ||
-        permission == LocationPermission.whileInUse;
-  }
-
-  @override
-  Future<bool> requestPermission() async {
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-    return permission == LocationPermission.always ||
-        permission == LocationPermission.whileInUse;
-  }
-
-  @override
   Future<void> startListening() async {
     unawaited(_positionSub?.cancel());
     unawaited(_compassSub?.cancel());

@@ -13,16 +13,11 @@ import 'package:naviscope/features/sessions/widgets/recording_button.dart';
 import 'package:naviscope/features/sessions/widgets/session_chart.dart';
 import 'package:naviscope/features/sessions/widgets/track_map.dart';
 import 'package:naviscope/l10n/app_localizations.dart';
+import 'package:naviscope/shared/widgets/osm_tile_layer.dart';
 import 'package:naviscope/state/providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../state/fakes.dart';
-
-class BlankTiles extends TileProvider {
-  @override
-  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) =>
-      MemoryImage(TileProvider.transparentImage);
-}
 
 RecordedSession session(String id, {String? name, bool interrupted = false}) {
   final segments = [
@@ -62,6 +57,7 @@ Widget app(
     ProviderScope(
       overrides: [
         telemetryRepositoryProvider.overrideWithValue(FakeRepository()),
+        tileProviderFactoryProvider.overrideWithValue(BlankTiles.new),
         sessionStoreProvider.overrideWithValue(MemoryStore(sessions ?? {})),
         recordingProvider.overrideWith((ref) => StubRecorder(ref, recording)),
       ],
@@ -81,9 +77,6 @@ Widget app(
     );
 
 void main() {
-  setUp(() => TrackMap.debugTileProvider = BlankTiles());
-  tearDown(() => TrackMap.debugTileProvider = null);
-
   // The smallest supported phone; an overflow fails the test.
   void smallPhone(WidgetTester tester) {
     tester.view

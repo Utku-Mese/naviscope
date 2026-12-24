@@ -2,17 +2,24 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naviscope/domain/enums/telemetry_issue.dart';
 import 'package:naviscope/domain/models/device_capabilities.dart';
 import 'package:naviscope/domain/models/location_sample.dart';
 import 'package:naviscope/domain/models/telemetry_frame.dart';
+import 'package:naviscope/features/dashboard/widgets/fix_quality_badge.dart';
+import 'package:naviscope/features/dashboard/widgets/hero_position_card.dart';
+import 'package:naviscope/features/dashboard/widgets/metric_grid.dart';
+import 'package:naviscope/features/dashboard/widgets/satellite_summary_strip.dart';
 import 'package:naviscope/features/permission/location_access.dart';
 import 'package:naviscope/features/satellites/widgets/constellation_filter.dart';
 import 'package:naviscope/features/satellites/widgets/satellite_list_item.dart';
 import 'package:naviscope/features/sessions/widgets/recording_button.dart';
+import 'package:naviscope/features/skyplot/skyplot_screen.dart';
 import 'package:naviscope/features/tools/compass/compass_screen.dart';
 import 'package:naviscope/shared/widgets/app_card.dart';
+import 'package:naviscope/shared/widgets/osm_tile_layer.dart';
 import 'package:naviscope/state/providers.dart';
 
 import '../state/fakes.dart';
@@ -203,8 +210,12 @@ void main() {
     late FakeRepository device;
     setUp(() => device = FakeRepository());
 
-    Future<AppHarness> start(WidgetTester tester, {Size size = smallPhone}) =>
-        AppHarness.start(tester, size: size, overrides: [
+    Future<AppHarness> start(
+      WidgetTester tester, {
+      Size size = smallPhone,
+      String language = 'en',
+    }) =>
+        AppHarness.start(tester, size: size, language: language, overrides: [
           telemetryRepositoryProvider.overrideWithValue(device),
           deviceCapabilitiesProvider
               .overrideWith((ref) => DeviceCapabilities.fromMap(const {
@@ -285,6 +296,98 @@ void main() {
       expect(find.text('Alt 137.0 m WGS84'), findsOneWidget);
     });
 
+    for (final language in ['en', 'tr']) {
+      testWidgets('satellites work before the first position ($language)',
+          (tester) async {
+        final app = await start(tester, language: language);
+        final l10n = app.l10n;
+        device.frames.add(satelliteFrameAt(0));
+        await app.settle();
+
+        // Dashboard: satellites are live, position values are absent.
+        expect(find.text(l10n.stateSearchingTitle), findsOneWidget);
+        expect(find.text(l10n.staleLabel), findsOneWidget);
+        expect(find.text(l10n.liveLabel), findsNothing);
+        expect(find.byType(FixQualityBadge), findsOneWidget);
+        expect(find.byType(HeroPositionCard), findsNothing);
+        expect(find.byType(MetricGrid), findsNothing);
+        await tester.scrollUntilVisible(
+            find.byType(SatelliteSummaryStrip), 200,
+            scrollable: find.byType(Scrollable).hitTestable().first);
+        expect(find.text('7'), findsWidgets);
+        expect(find.textContaining(l10n.qualityScoreLabel), findsNothing);
+        for (var i = 1; i <= 5; i++) {
+          device.frames.add(satelliteFrameAt(i * 1000));
+          await app.settle();
+        }
+        await app.scrollThrough();
+        expect(find.text(l10n.dashSparkCn0), findsOneWidget);
+        expect(find.text(l10n.dashSparkSpeed), findsNothing);
+        expect(find.text(l10n.dashSparkAccuracy), findsNothing);
+
+        await app.tapTab(l10n.navSatellites);
+        expect(find.text('0 / 7'), findsOneWidget);
+        expect(find.text(l10n.dopUnavailable), findsOneWidget);
+        await app.scrollThrough();
+        expect(find.byType(SatelliteListItem), findsWidgets);
+
+        await app.tapTab(l10n.navSky);
+        expect(find.byType(SkyplotScreen), findsOneWidget);
+        expect(find.text(l10n.skyVisibleCount(7)), findsOneWidget);
+
+        // Everything that needs a position says that it is waiting.
+        Future<void> expectWaiting(String where) async {
+          expect(find.text(l10n.stateSearchingTitle), findsOneWidget,
+              reason: where);
+          expect(find.text(l10n.satellitesUsedOfVisible(0, 7)), findsOneWidget,
+              reason: where);
+          await app.scrollThrough();
+        }
+
+        await app.tapTab(l10n.navMap);
+        expect(find.byType(FlutterMap), findsNothing);
+        await expectWaiting('map');
+        for (final page in ['/tools/speedometer', '/tools/coordinates']) {
+          await app.open(page);
+          await expectWaiting(page);
+          await app.systemBack();
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('the map appears with the position, also a second time',
+        (tester) async {
+      final app = await start(tester);
+      await app.tapTab(app.l10n.navMap);
+      for (var i = 0; i < 2; i++) {
+        device.frames.add(satelliteFrameAt(0));
+        await app.settle();
+        expect(find.byType(FlutterMap), findsNothing);
+        for (var fix = 0; fix < 2; fix++) {
+          device.frames.add(
+              TelemetryFrame(location: sample(), receivedAt: DateTime.now()));
+          await app.settle();
+        }
+        expect(find.byType(FlutterMap), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('satellites disappear when the receiver stops',
+        (tester) async {
+      final app = await start(tester);
+      device.frames.add(satelliteFrameAt(0));
+      await app.settle();
+      await app.tapTab(app.l10n.navSatellites);
+      expect(find.text('0 / 7'), findsOneWidget);
+      device.frames
+          .add(TelemetryFrame(location: null, receivedAt: DateTime.now()));
+      await app.settle();
+      expect(find.text('0 / 7'), findsNothing);
+      expect(find.text(app.l10n.stateNoSatellitesTitle), findsOneWidget);
+    });
+
     testWidgets('an old position is not presented as live', (tester) async {
       final app = await start(tester);
       device.frames.add(TelemetryFrame(
@@ -296,6 +399,19 @@ void main() {
       expect(find.text(app.l10n.statusStale), findsOneWidget);
       expect(find.text(app.l10n.liveLabel), findsNothing);
     });
+  });
+
+  testWidgets('identifies the app to the tile server', (tester) async {
+    late TileProvider tiles;
+    final app = await AppHarness.start(tester, overrides: [
+      tileProviderFactoryProvider
+          .overrideWithValue(() => tiles = BlankTiles()),
+    ]);
+    await app.receiveFrames(2);
+    await app.tapTab(app.l10n.navMap);
+    expect(tiles.headers['User-Agent'],
+        'flutter_map (com.naviscope.naviscope)');
+    expect(find.text(app.l10n.mapOfflineMessage), findsNothing);
   });
 
   testWidgets('shows the dilution of precision', (tester) async {
@@ -343,7 +459,6 @@ void main() {
 
   group('map', () {
     testWidgets('keeps working when tiles cannot be loaded', (tester) async {
-      // Every request in a widget test is answered with status 400.
       final app = await AppHarness.start(tester);
       await app.receiveFrames(2);
       await app.tapTab(app.l10n.navMap);

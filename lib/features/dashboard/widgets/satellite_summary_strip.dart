@@ -11,7 +11,14 @@ import '../../../shared/unique_satellites.dart';
 class SatelliteSummaryStrip extends StatelessWidget {
   final GnssSnapshot gnss;
 
-  const SatelliteSummaryStrip({super.key, required this.gnss});
+  /// The score rates a fix, so there is none without one.
+  final bool hasCurrentFix;
+
+  const SatelliteSummaryStrip({
+    super.key,
+    required this.gnss,
+    required this.hasCurrentFix,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +43,8 @@ class SatelliteSummaryStrip extends StatelessWidget {
                   style: AppTypography.fieldLabel,
                 ),
               ),
-              _QualityScore(score: gnss.qualityScore, l10n: l10n),
+              if (hasCurrentFix && gnss.fixType.hasFix)
+                _QualityScore(score: gnss.qualityScore, l10n: l10n),
             ],
           ),
           const SizedBox(height: 12),

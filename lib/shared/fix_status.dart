@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/models/telemetry_frame.dart';
 import '../state/providers.dart';
 
-/// Whether the position on screen is current.
+/// Whether the position on screen is current. Means nothing without one.
 class FixStatus {
   /// True when the position is a remembered one, or updates have stopped.
   final bool isStale;
@@ -87,15 +87,21 @@ class _FixStatusNotifier extends StateNotifier<FixStatus> {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _update());
   }
 
-  final _freshness = FixFreshness();
+  var _freshness = FixFreshness();
   late final Timer _timer;
 
   void addFrame(TelemetryFrame frame) {
-    _freshness.addFrame(
-      fixTime: frame.location.timestamp,
-      receivedAt: frame.receivedAt,
-      age: frame.locationAge,
-    );
+    final location = frame.location;
+    if (location == null) {
+      // The next position has nothing to do with any earlier one.
+      _freshness = FixFreshness();
+    } else {
+      _freshness.addFrame(
+        fixTime: location.timestamp,
+        receivedAt: frame.receivedAt,
+        age: frame.locationAge,
+      );
+    }
     _update();
   }
 

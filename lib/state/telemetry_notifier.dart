@@ -29,14 +29,14 @@ class TelemetryHistoryNotifier
   /// skipped here and below, never replaced by a made-up number.
   List<double> get accuracyHistory => [
         for (final f in state)
-          if (f.location.horizontalAccuracy case final double v)
+          if (f.location?.horizontalAccuracy case final double v)
             v.clamp(0.0, 100.0).toDouble(),
       ];
 
   /// Speed history in km/h.
   List<double> get speedHistory => [
         for (final f in state)
-          if (f.location.speedKmh case final double v)
+          if (f.location?.speedKmh case final double v)
             v.clamp(0.0, 2000.0).toDouble(),
       ];
 

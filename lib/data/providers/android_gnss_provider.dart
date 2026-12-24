@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import '../../core/permissions/permission_handler.dart';
 import '../../domain/enums/gnss_capability_level.dart';
 import '../../domain/enums/telemetry_issue.dart';
 import '../../domain/models/device_capabilities.dart';
@@ -54,16 +53,6 @@ class AndroidGnssProvider implements TelemetryRepository {
       );
     }
   }
-
-  @override
-  Future<bool> hasPermission() async =>
-      await NaviPermissionHandler().checkLocationPermission() ==
-      NaviPermissionStatus.granted;
-
-  @override
-  Future<bool> requestPermission() async =>
-      await NaviPermissionHandler().requestLocationPermission() ==
-      NaviPermissionStatus.granted;
 
   @override
   Future<void> startListening() {

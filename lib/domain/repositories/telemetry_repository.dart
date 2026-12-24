@@ -11,12 +11,6 @@ abstract class TelemetryRepository {
 
   Future<DeviceCapabilities> getCapabilities();
 
-  /// Whether location access is granted. Never shows a system dialog.
-  Future<bool> hasPermission();
-
-  /// Shows the system permission dialog when the system still allows it.
-  Future<bool> requestPermission();
-
   /// Safe to call repeatedly; calls are applied in order.
   Future<void> startListening();
 

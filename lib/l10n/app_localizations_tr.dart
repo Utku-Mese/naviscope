@@ -860,7 +860,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aboutPrivacyBody =>
-      'Naviscope’ta hesap, reklam ve analiz aracı yoktur. Konumunuz, uydu verileri ve kayıtlarınız, siz paylaşmadıkça yalnızca bu cihazda işlenir ve saklanır.\n\nTek bir istisna var: Harita, görüntülerini OpenStreetMap’ten indirir. Bu nedenle haritayı açtığınızda OpenStreetMap sunucularına IP adresiniz ve baktığınız harita bölgesi iletilir.';
+      'Naviscope’ta hesap, reklam ve analiz aracı yoktur. Konumunuz, uydu verileri ve kayıtlarınız, siz paylaşmadıkça yalnızca bu cihazda işlenir ve saklanır.\n\nTek bir istisna var: Harita, görüntülerini OpenStreetMap’ten indirir. Bu nedenle haritayı açtığınızda OpenStreetMap sunucularına IP adresiniz ve baktığınız harita bölgesi iletilir. İndirilen görüntüler, yeniden istenmemesi için bir süre uygulamanın önbelleğinde tutulur.';
 
   @override
   String get aboutPrivacyPolicy => 'Gizlilik politikası';

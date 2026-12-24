@@ -65,7 +65,7 @@ void main() {
       ..add({'status': 'ok'})
       ..add({'location': location, 'gnss': null})
       ..add({'location': {'latitude': double.nan, 'longitude': 0.0}})
-      ..add({'gnss': null})
+      ..add({'gnss': 'junk', 'location': 'junk'})
       ..add({'status': 'locationDisabled'})
       ..add({'status': 'locationDisabled'})
       ..add({'status': 'ok'})
@@ -81,6 +81,25 @@ void main() {
       TelemetryIssue.permissionDenied,
       TelemetryIssue.noProvider,
     ]);
+  });
+
+  test('satellites arrive before the first position and can stop', () async {
+    final frames = <TelemetryFrame>[];
+    provider.telemetryStream.listen(frames.add);
+    await provider.startListening();
+    final gnss = {
+      'satellites': [
+        {'svid': 5, 'constellationType': 1, 'cn0DbHz': 31.0},
+      ],
+      'fixType': 'searching',
+    };
+    native
+      ..add({'location': null, 'gnss': gnss})
+      ..add({'location': location, 'gnss': gnss})
+      ..add({'location': null, 'gnss': null});
+    await settle();
+    expect(frames.map((f) => f.location?.latitude), [null, 41.0, null]);
+    expect(frames.map((f) => f.gnss?.satellites.length), [1, 1, null]);
   });
 
   test('dispose cancels the native stream and blocks a restart', () async {

@@ -87,20 +87,19 @@ void main() {
     expect(container.read(telemetryStreamProvider).hasError, isFalse);
   });
 
-  test('permission is checked silently and again after returning', () async {
-    repo.granted = false;
-    container.listen(locationPermissionProvider, (_, __) {});
+  test('frames without a position pass through', () async {
+    container.listen(telemetryStreamProvider, (_, __) {});
+    container.listen(telemetryHistoryProvider, (_, __) {});
     await settle();
-    expect(container.read(locationPermissionProvider), isFalse);
-    expect(container.read(locationPermissionCheckedProvider), isTrue);
-    expect(repo.prompts, 0);
-
-    lifecycle(AppLifecycleState.paused);
-    repo.granted = true;
-    lifecycle(AppLifecycleState.resumed);
+    repo.frames.add(satelliteFrameAt(0));
     await settle();
-    expect(container.read(locationPermissionProvider), isTrue);
-    expect(repo.prompts, 0);
+    final frame = container.read(latestFrameProvider)!;
+    expect(frame.location, isNull);
+    expect(frame.gnss!.satellites, isNotEmpty);
+    final history = container.read(telemetryHistoryProvider.notifier);
+    expect(container.read(telemetryHistoryProvider), hasLength(1));
+    expect(history.speedHistory, isEmpty);
+    expect(history.accuracyHistory, isEmpty);
   });
 
   test('history keeps one frame per second for 60 seconds', () {

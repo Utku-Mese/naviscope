@@ -62,6 +62,38 @@ void main() {
     expect(saved.interrupted, isFalse);
   });
 
+  test('ignores satellites without a position', () async {
+    await recorder().start();
+    await settle();
+    repo.frames
+      ..add(satelliteFrameAt(0))
+      ..add(satelliteFrameAt(1000));
+    await settle();
+    expect(state().isRecording, isTrue);
+    expect(state().pointCount, 0);
+    repo.frames
+      ..add(frameAt(2000))
+      ..add(satelliteFrameAt(3000))
+      ..add(frameAt(4000));
+    await settle();
+    expect(state().pointCount, 2);
+    expect(await recorder().stop(), RecordingStopResult.saved);
+    final saved = (await container.read(sessionListProvider.future)).single;
+    final session =
+        await container.read(sessionDetailProvider(saved.id).future);
+    expect(session!.segments.expand((s) => s).map((p) => p.latitude),
+        everyElement(41));
+  });
+
+  test('saves nothing when only satellites were received', () async {
+    await recorder().start();
+    await settle();
+    repo.frames.add(satelliteFrameAt(0));
+    await settle();
+    expect(await recorder().stop(), RecordingStopResult.nothingRecorded);
+    expect(await container.read(sessionListProvider.future), isEmpty);
+  });
+
   test('at most one point per second, valid positions only', () async {
     await recorder().start();
     await settle();
