@@ -1,11 +1,12 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:naviscope/l10n/app_localizations.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 import '../../domain/enums/gnss_constellation.dart';
 import '../../domain/models/gnss_snapshot.dart';
+import '../unique_satellites.dart';
 
 class ConstellationDonut extends StatelessWidget {
   final GnssSnapshot gnss;
@@ -19,7 +20,7 @@ class ConstellationDonut extends StatelessWidget {
     if (byConstellation.isEmpty) return const SizedBox.shrink();
 
     final sections = byConstellation.entries.map((entry) {
-      final count = entry.value.length;
+      final count = entry.value.unique.length;
       final color = entry.key.color;
       return PieChartSectionData(
         value: count.toDouble(),
@@ -82,10 +83,10 @@ class ConstellationDonut extends StatelessWidget {
                   runSpacing: 6,
                   children: byConstellation.entries.map((entry) {
                     final used =
-                        entry.value.where((s) => s.usedInFix).length;
+                        entry.value.unique.where((s) => s.usedInFix).length;
                     return _LegendItem(
                       constellation: entry.key,
-                      visible: entry.value.length,
+                      visible: entry.value.unique.length,
                       used: used,
                     );
                   }).toList(),

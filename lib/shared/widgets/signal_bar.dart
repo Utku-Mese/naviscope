@@ -1,5 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:naviscope/l10n/app_localizations.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../domain/models/satellite_info.dart';
@@ -87,22 +89,29 @@ class SignalBarsRow extends StatelessWidget {
       );
     }
 
-    return SizedBox(
-      height: maxHeight,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: satellites.map((sat) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 1.5),
-            child: SignalBar(
-              satellite: sat,
-              barWidth: 5,
-              maxHeight: maxHeight,
-            ),
-          );
-        }).toList(),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // 40 or more signals are common with dual frequency: narrow the bars
+        // so that every one of them fits.
+        final slot = math.min(8.0, constraints.maxWidth / satellites.length);
+        return SizedBox(
+          height: maxHeight,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final satellite in satellites)
+                SizedBox(
+                  width: slot,
+                  child: SignalBar(
+                    satellite: satellite,
+                    barWidth: slot * 5 / 8,
+                    maxHeight: maxHeight,
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

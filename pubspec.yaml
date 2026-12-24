@@ -1,5 +1,5 @@
 name: naviscope
-description: GNSS telemetry instrument — live satellite and location data for Android and iOS.
+description: GNSS telemetry instrument — live satellite and location data for Android.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -24,8 +24,8 @@ dependencies:
   flutter_compass: ^0.8.1
 
   # Map
-  flutter_map: ^7.0.2
-  latlong2: ^0.9.1
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
   # Charts
   fl_chart: ^0.70.2
@@ -34,11 +34,15 @@ dependencies:
   permission_handler: ^11.3.1
 
   # Fonts
-  google_fonts: ^6.2.1
 
   # Utilities
-  intl: ^0.19.0
+  intl: ^0.20.2
   shared_preferences: ^2.3.3
+  share_plus: ^13.3.1
+  path_provider: ^2.1.7
+  package_info_plus: ^10.2.2
+  url_launcher: ^6.3.3
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:

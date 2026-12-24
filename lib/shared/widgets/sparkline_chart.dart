@@ -9,7 +9,9 @@ import '../../app/theme/app_typography.dart';
 class SparklineChart extends StatelessWidget {
   final List<double> values;
   final String label;
-  final String unit;
+
+  /// The newest value, already formatted with its unit.
+  final String latestText;
   final Color color;
   final double minY;
   final double maxY;
@@ -18,7 +20,7 @@ class SparklineChart extends StatelessWidget {
     super.key,
     required this.values,
     required this.label,
-    required this.unit,
+    required this.latestText,
     this.color = AppColors.accentCyan,
     this.minY = 0,
     this.maxY = 100,
@@ -32,7 +34,6 @@ class SparklineChart extends StatelessWidget {
       return FlSpot(entry.key.toDouble(), entry.value);
     }).toList();
 
-    final latest = values.last;
     final peak = values.reduce(math.max);
     // Keep a sensible default scale when values are low; grow axis when data spikes
     // so the line and fill never paint outside the chart box.
@@ -61,7 +62,7 @@ class SparklineChart extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                '${latest.toStringAsFixed(1)} $unit',
+                latestText,
                 style: AppTypography.denseValue.copyWith(color: color),
               ),
             ],

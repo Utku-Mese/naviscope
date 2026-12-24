@@ -1,134 +1,86 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:naviscope/l10n/app_localizations.dart';
 
-import '../../../shared/widgets/stat_card.dart';
-import '../../../shared/widgets/loading_shimmer.dart';
 import '../../../domain/models/location_sample.dart';
-import '../../../domain/models/gnss_snapshot.dart';
+import '../../../l10n/extensions/direction_l10n.dart';
+import '../../../shared/widgets/stat_card.dart';
+import '../../settings/app_settings.dart';
+import '../../settings/unit_formatter.dart';
 
 class MetricGrid extends StatelessWidget {
-  final LocationSample? location;
-  final GnssSnapshot? gnss;
-  final bool isLoading;
+  final LocationSample location;
+  final UnitFormatter formatter;
+  final bool isLive;
 
   const MetricGrid({
     super.key,
-    this.location,
-    this.gnss,
-    this.isLoading = false,
+    required this.location,
+    required this.formatter,
+    this.isLive = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final heading = location.heading;
+    final speed = formatter.speed(location.speed);
+    final horizontal = formatter.accuracy(location.horizontalAccuracy);
+    final vertical = formatter.accuracy(location.verticalAccuracy);
 
-    if (isLoading) {
-      return Column(
-        children: [
-          Row(children: [
-            const Expanded(child: ShimmerStatCard()),
-            const SizedBox(width: 10),
-            const Expanded(child: ShimmerStatCard()),
-          ]),
-          const SizedBox(height: 10),
-          Row(children: [
-            const Expanded(child: ShimmerStatCard()),
-            const SizedBox(width: 10),
-            const Expanded(child: ShimmerStatCard()),
-          ]),
-        ],
-      );
-    }
+    // The second speed unit is the one the main value does not already show.
+    final otherSpeed = UnitFormatter(
+      system: formatter.system == UnitSystem.nautical
+          ? UnitSystem.metric
+          : UnitSystem.nautical,
+      languageCode: formatter.languageCode,
+    ).speed(location.speed);
 
-    final loc = location;
-    final speedKmh = loc?.speedKmh;
-    final heading = loc?.heading;
-    final hAcc = loc?.horizontalAccuracy;
-    final vAcc = loc?.verticalAccuracy;
-    final alt = loc?.altitude;
-    final em = l10n.emDash;
-
-    // Smart accuracy formatting — drop decimals when value is large to avoid overflow.
-    String fmtAcc(double v) =>
-        v >= 100 ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
-
-    // Always supply a subLabel so all four cards keep identical height.
     return Column(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: StatCard(
-                label: l10n.dashAltitude,
-                value: alt != null ? alt.toStringAsFixed(1) : em,
-                unit: l10n.unitMeters,
-                size: StatCardSize.secondary,
-                isLive: alt != null,
-                subLabel: alt != null
-                    ? '${(alt * 3.28084).toStringAsFixed(0)} ft'
-                    : em,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: StatCard(
-                label: l10n.dashSpeed,
-                value: speedKmh != null ? speedKmh.toStringAsFixed(1) : em,
-                unit: l10n.unitKmh,
-                size: StatCardSize.secondary,
-                isLive: speedKmh != null,
-                subLabel: speedKmh != null
-                    ? '${loc!.speedKnots!.toStringAsFixed(1)} ${l10n.unitKnots}'
-                    : em,
-              ),
-            ),
-          ],
+        _row(
+          _card(l10n.dashSpeed, speed.value, speed.unit, '$otherSpeed'),
+          _card(
+            l10n.dashHeading,
+            heading == null
+                ? Measurement.missingValue
+                : formatter.number(heading % 360),
+            heading == null ? null : l10n.unitDegrees,
+            heading == null ? l10n.headingUnknown : l10n.directionName(heading),
+          ),
         ),
         const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: StatCard(
-                label: l10n.dashHeading,
-                value: heading != null ? heading.toStringAsFixed(1) : em,
-                unit: heading != null ? l10n.unitDegrees : null,
-                size: StatCardSize.secondary,
-                isLive: heading != null,
-                // Compass label when moving; preserve height with em-dash otherwise.
-                subLabel: heading != null ? _headingLabel(l10n, heading) : em,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: StatCard(
-                label: l10n.dashAccuracy,
-                value: hAcc != null ? fmtAcc(hAcc) : em,
-                unit: l10n.unitMeters,
-                size: StatCardSize.secondary,
-                isLive: hAcc != null,
-                subLabel: vAcc != null
-                    ? l10n.dashVertAccLine(fmtAcc(vAcc))
-                    : em,
-              ),
-            ),
-          ],
+        _row(
+          _card(l10n.dashAccuracy, horizontal.value, horizontal.unit,
+              l10n.dashRadius68),
+          _card(l10n.dashVerticalAccuracy, vertical.value, vertical.unit,
+              l10n.dashRange68),
         ),
       ],
     );
   }
 
-  String _headingLabel(AppLocalizations l10n, double deg) {
-    final dirs = [
-      l10n.headingN,
-      l10n.headingNE,
-      l10n.headingE,
-      l10n.headingSE,
-      l10n.headingS,
-      l10n.headingSW,
-      l10n.headingW,
-      l10n.headingNW,
-    ];
-    final idx = ((deg + 22.5) / 45).floor() % 8;
-    return dirs[idx];
+  Widget _row(Widget left, Widget right) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: left),
+          const SizedBox(width: 10),
+          Expanded(child: right),
+        ],
+      ),
+    );
+  }
+
+  Widget _card(String label, String value, String? unit, String subLabel) {
+    final isMissing = value == Measurement.missingValue;
+    return StatCard(
+      label: label,
+      value: value,
+      unit: isMissing ? null : unit,
+      size: StatCardSize.secondary,
+      isLive: isLive && !isMissing,
+      subLabel: subLabel,
+    );
   }
 }

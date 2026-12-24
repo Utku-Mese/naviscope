@@ -17,6 +17,8 @@ class AppColors {
   // Primary accents
   static const Color accentCyan = Color(0xFF00D2FF);
   static const Color accentViolet = Color(0xFF7B61FF);
+  /// Lighter violet, for text and thin lines on dark surfaces.
+  static const Color chartViolet = Color(0xFF9C88FF);
   static const Color accentGreen = Color(0xFF00FF88);
   static const Color warningAmber = Color(0xFFFFB020);
   static const Color errorRed = Color(0xFFFF4455);
@@ -38,8 +40,9 @@ class AppColors {
 
   // Text hierarchy
   static const Color textPrimary = Color(0xFFE4EAF4);
-  static const Color textSecondary = Color(0xFF7A8BA0);
-  static const Color textTertiary = Color(0xFF404F65);
+  static const Color textSecondary = Color(0xFF9BABC0);
+  // Still readable outdoors: at least 4.5:1 on every background layer.
+  static const Color textTertiary = Color(0xFF7F8FA6);
   static const Color textAccent = accentCyan;
   static const Color textOnAccent = Color(0xFF000000);
 

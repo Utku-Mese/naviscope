@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:naviscope/l10n/app_localizations.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
+import '../../shared/layout.dart';
 
-/// Educational reference: GNSS, GPS, how fixes work, accuracy, platform notes.
+/// A short guide to satellite positioning. Entirely offline.
 class LearnScreen extends StatelessWidget {
   const LearnScreen({super.key});
 
@@ -12,48 +13,23 @@ class LearnScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    final sections = <({IconData icon, String title, String body})>[
-      (
-        icon: Icons.public_outlined,
-        title: l10n.learnSec1Title,
-        body: l10n.learnSec1Body,
-      ),
-      (
-        icon: Icons.satellite_alt_outlined,
-        title: l10n.learnSec2Title,
-        body: l10n.learnSec2Body,
-      ),
-      (
-        icon: Icons.calculate_outlined,
-        title: l10n.learnSec3Title,
-        body: l10n.learnSec3Body,
-      ),
-      (
-        icon: Icons.tune_outlined,
-        title: l10n.learnSec4Title,
-        body: l10n.learnSec4Body,
-      ),
-      (
-        icon: Icons.explore_outlined,
-        title: l10n.learnSec5Title,
-        body: l10n.learnSec5Body,
-      ),
-      (
-        icon: Icons.smartphone_outlined,
-        title: l10n.learnSec6Title,
-        body: l10n.learnSec6Body,
-      ),
+    final sections = [
+      (Icons.public_outlined, l10n.learnHowTitle, l10n.learnHowBody),
+      (Icons.satellite_alt_outlined, l10n.learnSystemsTitle, l10n.learnSystemsBody),
+      (Icons.gps_fixed, l10n.learnFixTitle, l10n.learnFixBody),
+      (Icons.signal_cellular_alt, l10n.learnCn0Title, l10n.learnCn0Body),
+      (Icons.scatter_plot_outlined, l10n.learnDopTitle, l10n.learnDopBody),
+      (Icons.call_split, l10n.learnMultipathTitle, l10n.learnMultipathBody),
+      (Icons.graphic_eq, l10n.learnDualTitle, l10n.learnDualBody),
+      (Icons.tune_outlined, l10n.learnNumbersTitle, l10n.learnNumbersBody),
+      (Icons.lightbulb_outline, l10n.learnTipsTitle, l10n.learnTipsBody),
+      (Icons.wifi, l10n.learnIndoorTitle, l10n.learnIndoorBody),
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        title: Text(l10n.learnScreenTitle, style: AppTypography.screenTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.learnScreenTitle)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: pagePadding(context),
         children: [
           Container(
             width: double.infinity,
@@ -88,14 +64,11 @@ class LearnScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          ...sections.map((s) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _LearnExpansion(
-                  icon: s.icon,
-                  title: s.title,
-                  body: s.body,
-                ),
-              )),
+          for (final (icon, title, body) in sections)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _LearnExpansion(icon: icon, title: title, body: body),
+            ),
           const SizedBox(height: 8),
           Container(
             width: double.infinity,
@@ -166,19 +139,50 @@ class _LearnExpansion extends StatelessWidget {
           collapsedIconColor: AppColors.textSecondary,
           title: Text(
             title,
-            style: AppTypography.sectionHeader.copyWith(fontSize: 13),
+            style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
           ),
           children: [
             Align(
               alignment: Alignment.centerLeft,
-              child: Text(
-                body,
-                style: AppTypography.bodySecondary.copyWith(height: 1.58),
-              ),
+              child: _BodyText(body),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Paragraphs separated by newlines. Lines starting with "•" get a hanging
+/// indent, so wrapped bullet points stay easy to scan.
+class _BodyText extends StatelessWidget {
+  final String text;
+
+  const _BodyText(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppTypography.bodySecondary.copyWith(height: 1.5);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final line in text.split('\n'))
+          if (line.isEmpty)
+            const SizedBox(height: 10)
+          else if (line.startsWith('• '))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('•  ', style: style),
+                  Expanded(child: Text(line.substring(2), style: style)),
+                ],
+              ),
+            )
+          else
+            Text(line, style: style),
+      ],
     );
   }
 }

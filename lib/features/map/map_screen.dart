@@ -1,13 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:naviscope/l10n/app_localizations.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
-import '../../domain/models/telemetry_frame.dart';
+import '../../domain/models/location_sample.dart';
+import '../../l10n/extensions/direction_l10n.dart';
+import '../../shared/age_text.dart';
+import '../../shared/altitude.dart';
+import '../../shared/fix_status.dart';
+import '../../shared/widgets/osm_tile_layer.dart';
+import '../../shared/widgets/smooth_rotation.dart';
+import '../../shared/widgets/telemetry_state_view.dart';
 import '../../state/providers.dart';
+import '../sessions/widgets/recording_button.dart';
+import '../sessions/widgets/track_map.dart';
+import '../settings/settings_notifier.dart';
+import '../tools/geo/coordinate_format.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
@@ -17,138 +30,209 @@ class MapScreen extends ConsumerStatefulWidget {
 }
 
 class _MapScreenState extends ConsumerState<MapScreen> {
+  static const _tileRetryInterval = Duration(seconds: 20);
+  static const _defaultZoom = 16.0;
+
   final _mapController = MapController();
-  bool _followPosition = true;
+  final _reloadTiles = StreamController<void>.broadcast();
+  Timer? _tileRetryTimer;
+  bool _isMapReady = false;
+  bool _isFollowing = true;
+  bool _tilesFailed = false;
+
+  @override
+  void dispose() {
+    _tileRetryTimer?.cancel();
+    _reloadTiles.close();
+    _mapController.dispose();
+    super.dispose();
+  }
+
+  /// The tab stays alive in the background. It must not keep following, and
+  /// so requesting map images, while the user is on another tab.
+  bool get _isVisible => TickerMode.valuesOf(context).enabled;
+
+  void _moveTo(LocationSample location, {double? zoom}) {
+    if (!_isMapReady) return;
+    _mapController.move(
+      LatLng(location.latitude, location.longitude),
+      zoom ?? _mapController.camera.zoom,
+    );
+  }
+
+  void _recentre(LocationSample location) {
+    setState(() => _isFollowing = true);
+    if (!_isMapReady) return;
+    // Keep the zoom unless the user is looking at a whole region.
+    final zoom = _mapController.camera.zoom;
+    _moveTo(location, zoom: zoom < 13 ? _defaultZoom : zoom);
+  }
+
+  void _onTileError() {
+    // Reported while tiles are being laid out, so wait for the frame to end.
+    scheduleMicrotask(() {
+      if (!mounted || _tilesFailed) return;
+      setState(() => _tilesFailed = true);
+      _tileRetryTimer = Timer(_tileRetryInterval, _retryTiles);
+    });
+  }
+
+  void _retryTiles() {
+    _tileRetryTimer?.cancel();
+    if (!mounted) return;
+    if (!_isVisible) {
+      _tileRetryTimer = Timer(_tileRetryInterval, _retryTiles);
+      return;
+    }
+    setState(() => _tilesFailed = false);
+    _reloadTiles.add(null);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final frameAsync = ref.watch(telemetryStreamProvider);
-    final compassHeadingAsync = ref.watch(compassHeadingStreamProvider);
+    final l10n = AppLocalizations.of(context)!;
+    final location = ref.watch(usableLocationProvider);
+
+    ref.listen(telemetryStreamProvider, (_, next) {
+      final location = next.valueOrNull?.location;
+      if (location != null && _isFollowing && _isVisible) _moveTo(location);
+    });
+
+    if (location == null) {
+      // The map is taken down; the controller must wait for the next one.
+      _isMapReady = false;
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.mapTitle)),
+        body: const TelemetryStateView(),
+      );
+    }
+
+    final insets = MediaQuery.paddingOf(context);
 
     return Scaffold(
-      body: frameAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(e.toString())),
-        data: (frame) {
-          final loc = frame.location;
-          final point = LatLng(loc.latitude, loc.longitude);
-          final compassHeading = compassHeadingAsync.valueOrNull;
-          final speed = loc.speed ?? 0.0;
-          final displayHeading =
-              (speed >= 1.0 && loc.heading != null) ? loc.heading : compassHeading;
-
-          if (_followPosition) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                _mapController.move(point, _mapController.camera.zoom);
-              }
-            });
-          }
-
-          return Stack(
-            children: [
-              FlutterMap(
-                mapController: _mapController,
-                options: MapOptions(
-                  initialCenter: point,
-                  initialZoom: 16.0,
-                  onMapEvent: (event) {
-                    if (event is MapEventMove &&
-                        event.source != MapEventSource.mapController) {
-                      if (_followPosition) {
-                        setState(() => _followPosition = false);
-                      }
-                    }
-                  },
-                ),
-                children: [
-                  TileLayer(
-                    urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.naviscope.app',
-                    tileBuilder: _darkTileBuilder,
-                  ),
-                  // Accuracy circle
-                  if (loc.horizontalAccuracy != null)
-                    CircleLayer(
-                      circles: [
-                        CircleMarker(
-                          point: point,
-                          radius: loc.horizontalAccuracy!,
-                          useRadiusInMeter: true,
-                          color: AppColors.accentCyan.withValues(alpha: 0.08),
-                          borderColor: AppColors.accentCyan.withValues(alpha: 0.4),
-                          borderStrokeWidth: 1.5,
-                        ),
-                      ],
-                    ),
-                  // Position marker
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: point,
-                        width: 48,
-                        height: 48,
-                        child: _PositionMarker(
-                          heading: displayHeading,
-                        ),
-                      ),
-                    ],
-                  ),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            // Images and gestures mean nothing to a screen reader, which gets
+            // the same position from the card above the map.
+            child: Semantics(
+              image: true,
+              label: l10n.mapTitle,
+              excludeSemantics: true,
+              child: _map(location),
+            ),
+          ),
+          Positioned(
+            top: insets.top + 8,
+            left: insets.left + 12,
+            right: insets.right + 12,
+            child: Column(
+              children: [
+                SizedBox(width: 560, child: _MapHud(location: location)),
+                if (_tilesFailed) ...[
+                  const SizedBox(height: 8),
+                  _TilesFailedNotice(onRetry: _retryTiles),
                 ],
-              ),
-              // HUD overlay — top
-              Positioned(
-                top: MediaQuery.of(context).padding.top + 8,
-                left: 16,
-                right: 16,
-                child: _MapHud(frame: frame),
-              ),
-              // Follow / center button
-              Positioned(
-                right: 16,
-                bottom: 32,
-                child: _FollowButton(
-                  isFollowing: _followPosition,
-                  onTap: () {
-                    setState(() => _followPosition = true);
-                    _mapController.move(point, 16.0);
-                  },
+              ],
+            ),
+          ),
+          Positioned(
+            left: insets.left,
+            bottom: insets.bottom,
+            child: const OsmAttribution(),
+          ),
+          Positioned(
+            right: insets.right + 12,
+            bottom: insets.bottom + 24,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                const RecordingButton(),
+                const SizedBox(height: 12),
+                _FollowButton(
+                  isFollowing: _isFollowing,
+                  onTap: () => _recentre(location),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _darkTileBuilder(
-      BuildContext context, Widget tileWidget, TileImage tile) {
-    return ColorFiltered(
-      colorFilter: const ColorFilter.matrix([
-        -0.2126, -0.7152, -0.0722, 0, 255,
-        -0.2126, -0.7152, -0.0722, 0, 255,
-        -0.2126, -0.7152, -0.0722, 0, 255,
-        0, 0, 0, 1, 0,
-      ]),
-      child: tileWidget,
+  Widget _map(LocationSample location) {
+    final isStale = ref.watch(fixStatusProvider.select((s) => s.isStale));
+    final color = isStale ? AppColors.textTertiary : AppColors.accentCyan;
+    final point = LatLng(location.latitude, location.longitude);
+
+    return FlutterMap(
+      mapController: _mapController,
+      options: MapOptions(
+        initialCenter: point,
+        initialZoom: _defaultZoom,
+        minZoom: 2,
+        maxZoom: 19,
+        // Shown between and instead of tiles.
+        backgroundColor: AppColors.surface,
+        // North stays up, so the marker's direction can be read directly.
+        interactionOptions: const InteractionOptions(
+          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+        ),
+        onMapReady: () => _isMapReady = true,
+        onPositionChanged: (_, hasGesture) {
+          if (hasGesture && _isFollowing) {
+            setState(() => _isFollowing = false);
+          }
+        },
+      ),
+      children: [
+        OsmTileLayer(reset: _reloadTiles.stream, onError: _onTileError),
+        if (location.horizontalAccuracy != null)
+          CircleLayer(
+            circles: [
+              CircleMarker(
+                point: point,
+                radius: location.horizontalAccuracy!,
+                useRadiusInMeter: true,
+                color: color.withValues(alpha: 0.08),
+                borderColor: color.withValues(alpha: 0.4),
+                borderStrokeWidth: 1.5,
+              ),
+            ],
+          ),
+        MarkerLayer(
+          markers: [
+            Marker(
+              point: point,
+              width: 48,
+              height: 48,
+              child: _PositionMarker(location: location, color: color),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
 
-class _PositionMarker extends StatelessWidget {
-  final double? heading;
+class _PositionMarker extends ConsumerWidget {
+  final LocationSample location;
+  final Color color;
 
-  const _PositionMarker({this.heading});
+  const _PositionMarker({required this.location, required this.color});
 
   @override
-  Widget build(BuildContext context) {
-    final turns = (heading ?? 0) / 360.0;
-    return AnimatedRotation(
-      turns: turns,
-      duration: const Duration(milliseconds: 90),
-      curve: Curves.linear,
+  Widget build(BuildContext context, WidgetRef ref) {
+    // While moving, the direction of travel is better than the compass.
+    // Watched here so that fast compass updates rebuild only the marker.
+    final isMoving = (location.speed ?? 0) >= 1.0 && location.heading != null;
+    final heading = isMoving
+        ? location.heading
+        : ref.watch(compassHeadingStreamProvider).valueOrNull;
+
+    return SmoothRotation(
+      degrees: heading ?? 0,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -156,11 +240,11 @@ class _PositionMarker extends StatelessWidget {
             width: 20,
             height: 20,
             decoration: BoxDecoration(
-              color: AppColors.accentCyan,
+              color: color,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.accentCyan.withValues(alpha: 0.5),
+                  color: color.withValues(alpha: 0.5),
                   blurRadius: 12,
                   spreadRadius: 2,
                 ),
@@ -186,16 +270,25 @@ class _PositionMarker extends StatelessWidget {
   }
 }
 
-class _MapHud extends StatelessWidget {
-  final TelemetryFrame frame;
+class _MapHud extends ConsumerWidget {
+  final LocationSample location;
 
-  const _MapHud({required this.frame});
+  const _MapHud({required this.location});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final loc = frame.location;
-    final em = l10n.emDash;
+    final formatter = ref.watch(unitFormatterProvider);
+    final format =
+        ref.watch(settingsProvider.select((s) => s.coordinateFormat));
+    final status = ref.watch(fixStatusProvider);
+    final heading = location.heading;
+
+    final position =
+        formatCoordinate(location.latitude, location.longitude, format) ??
+            formatCoordinate(location.latitude, location.longitude,
+                CoordinateFormat.decimal)!;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
@@ -203,39 +296,84 @@ class _MapHud extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(position, style: AppTypography.denseValue),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 14,
+            runSpacing: 2,
             children: [
               Text(
-                '${loc.latitude.toStringAsFixed(6)}, '
-                '${loc.longitude.toStringAsFixed(6)}',
-                style: AppTypography.denseValue,
+                '${formatter.speed(location.speed)}',
+                style: AppTypography.monoSmall
+                    .copyWith(color: AppColors.accentCyan),
               ),
-              const SizedBox(height: 2),
+              if (heading != null)
+                Text(
+                  '${formatter.number(heading % 360)}° '
+                  '${l10n.directionShort(heading)}',
+                  style: AppTypography.monoSmall,
+                ),
               Text(
-                '${l10n.mapHudAltPrefix}${loc.altitude?.toStringAsFixed(1) ?? em}${l10n.unitMeters}'
-                '${l10n.mapHudAccSep}'
-                '${l10n.mapHudAccPlusMinus}${loc.horizontalAccuracy?.toStringAsFixed(0) ?? em}${l10n.mapHudMetersSuffix}',
-                style: AppTypography.caption,
+                l10n.mapHudAltitude('${formatter.altitude(location.bestAltitude)} '
+                    '${location.altitudeReference}'),
+                style: AppTypography.monoSmall,
+              ),
+              Text(
+                '±${formatter.accuracy(location.horizontalAccuracy)}',
+                style: AppTypography.monoSmall,
               ),
             ],
           ),
-          const Spacer(),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${(loc.speedKmh ?? 0).toStringAsFixed(1)} ${l10n.unitKmh}',
-                style: AppTypography.denseValue
-                    .copyWith(color: AppColors.accentCyan),
-              ),
-              Text(
-                '${loc.heading?.toStringAsFixed(0) ?? em}${l10n.unitDegrees}',
-                style: AppTypography.caption,
-              ),
-            ],
+          if (status.isStale)
+            Text(
+              l10n.dashLastFixAge(ageText(l10n, status.age)),
+              style:
+                  AppTypography.caption.copyWith(color: AppColors.warningAmber),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TilesFailedNotice extends StatelessWidget {
+  final VoidCallback onRetry;
+
+  const _TilesFailedNotice({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 560),
+      padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(12),
+        border:
+            Border.all(color: AppColors.warningAmber.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.cloud_off_outlined, color: AppColors.warningAmber),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              l10n.mapOfflineMessage,
+              style:
+                  AppTypography.caption.copyWith(color: AppColors.textPrimary),
+            ),
+          ),
+          IconButton(
+            onPressed: onRetry,
+            tooltip: l10n.actionRetry,
+            icon: const Icon(Icons.refresh),
           ),
         ],
       ),
@@ -251,34 +389,18 @@ class _FollowButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: isFollowing
-              ? AppColors.accentCyan
-              : AppColors.surfaceElevated,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: isFollowing ? AppColors.accentCyan : AppColors.border,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.background.withValues(alpha: 0.6),
-              blurRadius: 8,
-            ),
-          ],
-        ),
-        child: Icon(
-          isFollowing ? Icons.gps_fixed : Icons.gps_not_fixed,
-          size: 20,
-          color: isFollowing
-              ? AppColors.textOnAccent
-              : AppColors.textSecondary,
-        ),
+    final l10n = AppLocalizations.of(context)!;
+    return IconButton.filled(
+      onPressed: onTap,
+      tooltip: isFollowing ? l10n.mapFollowing : l10n.mapRecentre,
+      style: IconButton.styleFrom(
+        minimumSize: const Size.square(52),
+        backgroundColor:
+            isFollowing ? AppColors.accentCyan : AppColors.surfaceElevated,
+        foregroundColor:
+            isFollowing ? AppColors.textOnAccent : AppColors.textPrimary,
       ),
+      icon: Icon(isFollowing ? Icons.gps_fixed : Icons.gps_not_fixed),
     );
   }
 }

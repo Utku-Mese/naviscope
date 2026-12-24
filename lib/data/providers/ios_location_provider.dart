@@ -6,19 +6,20 @@ import 'package:geolocator/geolocator.dart';
 import '../channels/gnss_channel.dart';
 import '../../domain/enums/gnss_capability_level.dart';
 import '../../domain/enums/gnss_fix_type.dart';
+import '../../domain/enums/telemetry_issue.dart';
 import '../../domain/models/device_capabilities.dart';
 import '../../domain/models/location_sample.dart';
 import '../../domain/models/telemetry_frame.dart';
 import '../../domain/repositories/telemetry_repository.dart';
 
-/// Location provider using geolocator — used on iOS and as a fallback on
-/// Android when the custom GNSS plugin is unavailable.
+/// Location provider using geolocator — used on iOS.
 ///
 /// On iOS, [gnss] in each [TelemetryFrame] is always null because CoreLocation
 /// does not expose satellite-level data. The UI reflects this via
 /// [GnssCapabilityLevel.iosLocationOnly].
 class IosLocationProvider implements TelemetryRepository {
   final _controller = StreamController<TelemetryFrame>.broadcast();
+  final _issues = StreamController<TelemetryIssue?>.broadcast();
   StreamSubscription<Position>? _positionSub;
   StreamSubscription<CompassEvent>? _compassSub;
   double? _lastCompassHeading;
@@ -29,6 +30,9 @@ class IosLocationProvider implements TelemetryRepository {
 
   @override
   Stream<TelemetryFrame> get telemetryStream => _controller.stream;
+
+  @override
+  Stream<TelemetryIssue?> get issues => _issues.stream;
 
   @override
   Future<DeviceCapabilities> getCapabilities() async {
@@ -54,19 +58,9 @@ class IosLocationProvider implements TelemetryRepository {
   }
 
   @override
-  Future<bool> requestPermission() async {
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-    return permission == LocationPermission.always ||
-        permission == LocationPermission.whileInUse;
-  }
-
-  @override
   Future<void> startListening() async {
-    _positionSub?.cancel();
-    _compassSub?.cancel();
+    unawaited(_positionSub?.cancel());
+    unawaited(_compassSub?.cancel());
     _lastCompassHeading = null;
     _lastCompassHeadingAt = null;
 
@@ -114,7 +108,15 @@ class IosLocationProvider implements TelemetryRepository {
         gnss: null,
         receivedAt: t,
       ));
-    }, onError: _controller.addError);
+    }, onError: (Object error) {
+      if (error is LocationServiceDisabledException) {
+        _issues.add(TelemetryIssue.locationServicesDisabled);
+      } else if (error is PermissionDeniedException) {
+        _issues.add(TelemetryIssue.permissionDenied);
+      } else {
+        _controller.addError(error);
+      }
+    });
   }
 
   @override
@@ -130,5 +132,6 @@ class IosLocationProvider implements TelemetryRepository {
     _positionSub?.cancel();
     _compassSub?.cancel();
     _controller.close();
+    _issues.close();
   }
 }

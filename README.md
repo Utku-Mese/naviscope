@@ -15,6 +15,11 @@ Naviscope, telefonunuzun konumunu “tek bir nokta” olarak değil; **GNSS fix 
 - **Fix durumu**: Searching / 2D / 3D gibi durumları anlaşılır biçimde gösterme.
 - **Uydu telemetrisi**: Uyduları, sinyal gücünü (C/N0) ve “used/visible” gibi ayrımları izleme.
 - **Skyplot**: Uyduların gökyüzündeki dağılımını (geometri) görerek kaliteyi sezgisel okuma.
+- **Kayıt**: Rotayı cihazda kaydetme, grafiklerle inceleme, GPX ve CSV olarak dışa aktarma.
+- **Araçlar**: Pusula, hız göstergesi ve koordinat dönüştürücü (ondalık, DMS, UTM, MGRS).
+- **Öğren**: DOP, C/N0, çift frekans gibi kavramları anlatan rehber.
+
+Arayüz Türkçe ve İngilizcedir. Reklam, hesap ve analiz aracı yoktur. Konum cihazdan çıkmaz; yalnızca harita görüntüleri OpenStreetMap'ten indirilir. [Gizlilik politikası](https://naviscope.utkumese.com/privacy)
 
 ---
 
@@ -50,35 +55,22 @@ Daha detaylı teknik anlatım için:
 
 ### Teknik
 
-#### Gereksinimler
+**Desteklenen platform: Android.** iOS, uygulamalara uydu düzeyinde GNSS verisi vermediği için Naviscope'un temel özellikleri iPhone'da çalışamaz ve iOS sürümü yayınlanmaz.
 
-- Flutter SDK: **3.27.0** (Dart `>=3.6.0 <4.0.0`)
-- Android Studio ve/veya Xcode (platforma göre)
-- Android cihaz veya emulator (uydu telemetrisi gerçek cihazda daha anlamlıdır)
-
-#### Kurulum
+Flutter 3.50 veya üzeri gerekir.
 
 ```bash
 flutter pub get
+flutter run
+flutter test
 ```
 
-#### Çalıştırma
-
-Android:
+Gerçek uydu verisi için gerçek bir telefon kullanın. Emülatörde arayüzü denemek için örnek veri:
 
 ```bash
-flutter run
+flutter run --dart-define=NAVISCOPE_MOCK=true
 ```
 
-iOS (macOS gerekli):
-
-```bash
-cd ios && pod install && cd ..
-flutter run
-```
-
-#### Notlar
-
-- Android’de **precise (fine) location** izni verilmezse bazı GNSS/uydu API’leri sınırlı kalabilir.
-- iOS tarafında CoreLocation, genel uygulama API’leriyle **uydu (satellite) düzeyi GNSS telemetrisi** sağlamaz. Bu nedenle uydu listesi / skyplot gibi ekranlar platformda **kısıtlı veya devre dışı** olabilir.
-- Emülatörde GNSS uydu telemetrisi her zaman gerçekçi olmayabilir; saha testi için gerçek cihaz önerilir.
+- Uydu verisi **kesin konum** izni ister. Yaklaşık izinle yalnızca konum gösterilir.
+- Çeviriler `lib/l10n` içindedir; değişiklikten sonra `flutter gen-l10n` çalıştırın.
+- Yayın adımları: [docs/RELEASE.md](docs/RELEASE.md), mağaza metinleri: `store` klasörü.

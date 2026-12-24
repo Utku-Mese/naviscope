@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:naviscope/l10n/app_localizations.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../domain/models/gnss_snapshot.dart';
 import '../../../domain/enums/gnss_constellation.dart';
-import '../../../domain/enums/gnss_fix_type.dart';
-import '../../../l10n/extensions/gnss_fix_type_l10n.dart';
 import '../../../shared/widgets/signal_bar.dart';
+import '../../../shared/unique_satellites.dart';
 
 class SatelliteSummaryStrip extends StatelessWidget {
   final GnssSnapshot gnss;
 
-  const SatelliteSummaryStrip({super.key, required this.gnss});
+  /// The score rates a fix, so there is none without one.
+  final bool hasCurrentFix;
+
+  const SatelliteSummaryStrip({
+    super.key,
+    required this.gnss,
+    required this.hasCurrentFix,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -31,27 +37,30 @@ class SatelliteSummaryStrip extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(l10n.satellitesSection, style: AppTypography.fieldLabel),
-              const Spacer(),
-              _QualityScore(score: gnss.qualityScore, l10n: l10n),
+              Expanded(
+                child: Text(
+                  l10n.satellitesSection,
+                  style: AppTypography.fieldLabel,
+                ),
+              ),
+              if (hasCurrentFix && gnss.fixType.hasFix)
+                _QualityScore(score: gnss.qualityScore, l10n: l10n),
             ],
           ),
           const SizedBox(height: 12),
-          Row(
+          Wrap(
+            spacing: 14,
             children: [
               _CountChip(
                 value: gnss.satellitesVisible,
                 label: l10n.countVisible,
                 color: AppColors.textSecondary,
               ),
-              const SizedBox(width: 12),
               _CountChip(
                 value: gnss.satellitesUsedInFix,
                 label: l10n.countUsed,
                 color: AppColors.accentGreen,
               ),
-              const Spacer(),
-              _FixTypeBadge(fixType: gnss.fixType, l10n: l10n),
             ],
           ),
           const SizedBox(height: 12),
@@ -67,9 +76,10 @@ class SatelliteSummaryStrip extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             children: byConstellation.entries.map((entry) {
-              final count = entry.value.length;
+              final satellites = entry.value.unique;
+              final count = satellites.length;
               final used =
-                  entry.value.where((s) => s.usedInFix).length;
+                  satellites.where((s) => s.usedInFix).length;
               return _ConstellationChip(
                 constellation: entry.key,
                 visible: count,
@@ -108,33 +118,6 @@ class _CountChip extends StatelessWidget {
         const SizedBox(width: 4),
         Text(label, style: AppTypography.fieldLabel),
       ],
-    );
-  }
-}
-
-class _FixTypeBadge extends StatelessWidget {
-  final GnssFixType fixType;
-  final AppLocalizations l10n;
-
-  const _FixTypeBadge({required this.fixType, required this.l10n});
-
-  @override
-  Widget build(BuildContext context) {
-    final isGood = fixType == GnssFixType.fix3D;
-    final color = isGood ? AppColors.accentGreen : AppColors.warningAmber;
-    final label = fixType.localizedName(l10n).toUpperCase();
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
-      child: Text(
-        label,
-        style: AppTypography.badge.copyWith(color: color),
-      ),
     );
   }
 }

@@ -47,7 +47,7 @@ class AppTypography {
   // Small mono for badges, SVIDs
   static const TextStyle monoSmall = TextStyle(
     fontFamily: _monoFamily,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
     height: 1.3,
@@ -56,10 +56,10 @@ class AppTypography {
   // Field labels — uppercase, spaced
   static const TextStyle fieldLabel = TextStyle(
     fontFamily: _sansFamily,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: FontWeight.w500,
     color: AppColors.textSecondary,
-    letterSpacing: 1.4,
+    letterSpacing: 0.9,
     height: 1.4,
   );
 
@@ -93,9 +93,9 @@ class AppTypography {
   // Status / badge text
   static const TextStyle badge = TextStyle(
     fontFamily: _sansFamily,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: FontWeight.w600,
-    letterSpacing: 0.8,
+    letterSpacing: 0.4,
     height: 1.2,
   );
 

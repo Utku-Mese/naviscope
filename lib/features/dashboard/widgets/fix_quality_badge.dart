@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:naviscope/l10n/app_localizations.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../domain/enums/gnss_fix_type.dart';
 import '../../../l10n/extensions/gnss_fix_type_l10n.dart';
+import '../../../shared/localized_upper.dart';
 
 class FixQualityBadge extends StatelessWidget {
   final GnssFixType fixType;
@@ -29,7 +30,7 @@ class FixQualityBadge extends StatelessWidget {
           Icon(_icon, size: 12, color: color),
           const SizedBox(width: 6),
           Text(
-            fixType.localizedName(l10n).toUpperCase(),
+            localizedUpper(context, fixType.localizedName(l10n)),
             style: AppTypography.badge.copyWith(color: color),
           ),
           if (qualityScore != null) ...[
