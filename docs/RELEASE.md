@@ -28,4 +28,7 @@ flutter build appbundle --release
 
 ## Mağaza formları
 
-Metinler, görseller ve form yanıtları `store` klasöründedir.
+- `store/listing.json`: mağaza metinleri (Türkçe ve İngilizce)
+- `store/forms.md`: gizlilik, yaş ve içerik formlarının yanıtları
+- `store/graphics/`: 512 piksel ikon ve öne çıkan görseller
+- `store/screenshots/android-phone-tr` ve `android-phone-en`: ekran görüntüleri. Örnek veriyle alındı: `flutter build apk --debug --dart-define=NAVISCOPE_MOCK=true`
